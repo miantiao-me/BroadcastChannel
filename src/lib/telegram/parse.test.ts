@@ -50,7 +50,7 @@ describe('extractPost', () => {
     expect(post.datetime).toBe('2026-07-14T08:30:00+00:00')
     expect(post.tags).toEqual(['release', 'astro'])
     expect(post.text).toBe('Release notes。Details for #release and #astro')
-    expect(post.content).toBe('<span class="post-title-source">Release notes。</span>Details for <a href="/search/result?q=%23release" title="#release">#release</a> and <a href="/search/result?q=%23astro" title="#astro">#astro</a>')
+    expect(post.content).toBe('<span class="post-title-source">Release notes。</span>Details for <a href="/search/result?q=%23release">#release</a> and <a href="/search/result?q=%23astro">#astro</a>')
     expect(post.reactions).toEqual([])
   })
 
@@ -121,6 +121,19 @@ describe('extractPost', () => {
     expect(content.find('.post-title-source')).toHaveLength(0)
   })
 
+  it.each([
+    ['code block', '<pre>console.log(\'Hello\')</pre>'],
+    ['inline code', '<code>pnpm build</code>。Body'],
+    ['quote', '<blockquote>Quoted title</blockquote>Body'],
+  ])('keeps a %s title unwrapped so hidden title sources cannot hide it', async (_, html) => {
+    const post = await extractContent(html)
+    const content = normalizedContent(post)
+
+    expect(post.title).not.toBe('')
+    expect(content.text()).toBe(post.text)
+    expect(content.find('.post-title-source')).toHaveLength(0)
+  })
+
   it('marks a title-only post without removing its content', async () => {
     const post = await extractContent('Only title')
     const content = normalizedContent(post)
@@ -129,6 +142,25 @@ describe('extractPost', () => {
     expect(post.text).toBe('Only title')
     expect(content.text()).toBe('Only title')
     expect(content.find('.post-title-source').text()).toBe('Only title')
+  })
+
+  it('drops a dangling forwarded-from wrapper when upstream omits the source name', async () => {
+    const $ = load(`
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="ExampleChannel/42">
+          <div class="tgme_widget_message_forwarded_from">Forwarded from <span class="tgme_widget_message_forwarded_from_name"></span></div>
+          <div class="tgme_widget_message_text js-message_text">Body</div>
+        </div>
+      </div>
+    `)
+    const post = await extractPost($, $('.tgme_widget_message_wrap').get(0) ?? null, {
+      channel: 'ExampleChannel',
+      telegramHost: 'telegram.me',
+      staticProxy: '/static/',
+      reactionsEnabled: false,
+    })
+
+    expect(post?.content).not.toContain('tgme_widget_message_forwarded_from')
   })
 
   it('skips empty segments and preserves media-only content', async () => {
@@ -140,5 +172,60 @@ describe('extractPost', () => {
     expect(content.text()).toBe(post.text)
     expect(content.find('img').attr('src')).toBe('https://example.com/image.jpg')
     expect(content.find('.post-title-source')).toHaveLength(0)
+  })
+
+  it('emits dialog popovers, LCP fetchpriority, and lazy offscreen video/audio attributes', async () => {
+    const html = `
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="ExampleChannel/99">
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/a.jpg')"><i style="padding-top:75%"></i></a>
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/b.jpg')"><i style="padding-top:75%"></i></a>
+          <div class="tgme_widget_message_video_wrap" style="width:640px"><i class="tgme_widget_message_video_thumb" style="padding-top:56.25%;background-image:url('https://cdn-telegram.org/poster.jpg')"></i><video src="https://cdn-telegram.org/clip.mp4"></video></div>
+          <audio class="tgme_widget_message_voice" src="https://cdn-telegram.org/voice.ogg"></audio>
+          <div class="tgme_widget_message_text js-message_text">Media post</div>
+        </div>
+      </div>
+    `
+
+    const $first = load(html)
+    const firstPost = await extractPost($first, $first('.tgme_widget_message_wrap').get(0) ?? null, {
+      channel: 'ExampleChannel',
+      telegramHost: 'telegram.me',
+      staticProxy: '/static/',
+      index: 0,
+      reactionsEnabled: false,
+    })
+    const first = normalizedContent(firstPost)
+
+    expect(first.find('dialog.modal')).toHaveLength(2)
+    expect(first.find('.image-preview-button').eq(0).attr('aria-label')).toContain('(1 of 2)')
+    expect(first.find('.image-preview-button').eq(1).attr('aria-label')).toContain('(2 of 2)')
+    expect(first.find('.image-preview-button img').eq(0).attr('fetchpriority')).toBe('high')
+    expect(first.find('.image-preview-button img').eq(0).attr('loading')).toBeUndefined()
+    expect(first.find('.modal-img').eq(0).attr('fetchpriority')).toBe('low')
+    expect(first.find('video').attr('poster')).toBe('/static/https://cdn-telegram.org/poster.jpg')
+    expect(first.find('video').attr('width')).toBe('640')
+    expect(first.find('video').attr('height')).toBe('360')
+    expect(first.find('video').attr('preload')).toBe('metadata')
+    expect(first.find('video').attr('loading')).toBeUndefined()
+    expect(first.find('audio').attr('preload')).toBe('metadata')
+    expect(first.find('audio').attr('loading')).toBeUndefined()
+
+    const $later = load(html)
+    const laterPost = await extractPost($later, $later('.tgme_widget_message_wrap').get(0) ?? null, {
+      channel: 'ExampleChannel',
+      telegramHost: 'telegram.me',
+      staticProxy: '/static/',
+      index: 3,
+      reactionsEnabled: false,
+    })
+    const later = normalizedContent(laterPost)
+
+    expect(later.find('.image-preview-button img').eq(0).attr('fetchpriority')).toBeUndefined()
+    expect(later.find('.image-preview-button img').eq(0).attr('loading')).toBe('lazy')
+    expect(later.find('video').attr('preload')).toBe('none')
+    expect(later.find('video').attr('loading')).toBe('lazy')
+    expect(later.find('audio').attr('preload')).toBe('none')
+    expect(later.find('audio').attr('loading')).toBe('lazy')
   })
 })

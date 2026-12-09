@@ -38,6 +38,27 @@ describe('middleware CORS', () => {
     expect(await response.text()).toBe('feed')
   })
 
+  it('adds headers to redirects whose headers are immutable', async () => {
+    const response = await onRequest(requestContext('/search/test'), async () => Response.redirect('https://example.com/search/result?q=test', 308))
+
+    assert(response instanceof Response)
+    expect(response.status).toBe(308)
+    expect(response.headers.get('Location')).toBe('https://example.com/search/result?q=test')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, s-maxage=300')
+  })
+
+  it('returns the original response untouched when no headers need to be added', async () => {
+    const upstream = new Response('binary-stream', {
+      headers: {
+        'Cache-Control': 'public, max-age=3600',
+        'Content-Type': 'image/jpeg',
+      },
+    })
+    const response = await onRequest(requestContext('/static/https://cdn.example/a.jpg'), async () => upstream)
+
+    expect(response).toBe(upstream)
+  })
+
   it('allows cross-origin HEAD requests', async () => {
     const response = await onRequest(requestContext('/rss.xml', 'HEAD'), async () => new Response(null))
 
@@ -116,6 +137,13 @@ describe('middleware response handling', () => {
     expect(context.locals.RSS_PREFIX).toBe('astro | ')
     expect(response.headers.get('Speculation-Rules')).toBe('"/rules/prefetch.json"')
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, s-maxage=300')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(response.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
+    expect(response.headers.get('Permissions-Policy')).toBe('camera=(), geolocation=(), microphone=()')
+    expect(response.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups')
+    expect(response.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin')
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY')
+    expect(response.headers.get('Content-Security-Policy')).toBe('frame-ancestors \'none\'; object-src \'none\'; base-uri \'none\'')
     expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false)
   })
 })

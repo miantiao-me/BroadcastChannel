@@ -1,7 +1,8 @@
 ---
-const { id, googleSearchSite } = Astro.props as {
+const { id, googleSearchSite, query } = Astro.props as {
   id: string
   googleSearchSite?: string
+  query?: string
 }
 
 const searchLabelText = 'Search'
@@ -20,8 +21,12 @@ const searchIconPath = 'm14.2 14.2 3.3 3.3M8.8 15.1a6.3 6.3 0 1 1 0-12.6 6.3 6.3
     class="search-input"
     type="search"
     name="q"
+    value={query || undefined}
     placeholder="Search…"
     autocomplete="off"
+    autocorrect="off"
+    autocapitalize="none"
+    enterkeyhint="search"
     inputmode="search"
     spellcheck={false}
   />

@@ -9,7 +9,8 @@ import { normalizeUrlAttributes } from './url'
 
 const TITLE_PREVIEW_REGEX = /^.*?(?=[。\n]|http\S)/
 const BLOCK_TAGS = new Set('address article aside blockquote div dl fieldset figure footer form h1 h2 h3 h4 h5 h6 header hr main nav ol p pre section table ul'.split(' '))
-const INTERACTIVE_TAGS = new Set(['a', 'button', 'input', 'label', 'select', 'textarea', 'tg-spoiler'])
+// Themes may hide `.post-title-source`, so never wrap text whose removal would break controls, code, or quotes.
+const UNMARKABLE_TAGS = new Set(['a', 'button', 'input', 'label', 'select', 'textarea', 'tg-spoiler', 'pre', 'code', 'blockquote'])
 
 type TextNode = AnyNode
 
@@ -60,10 +61,10 @@ function getFirstVisibleSegment(content: MessageSelection): TextNode[] {
   return segments.find(segment => segment.some(node => getTextData(node).trim())) ?? []
 }
 
-function hasInteractiveAncestor(node: TextNode, contentNode: AnyNode): boolean {
+function hasUnmarkableAncestor(node: TextNode, contentNode: AnyNode): boolean {
   let parent = node.parent
   while (parent && parent !== contentNode) {
-    if (parent.type === 'tag' && INTERACTIVE_TAGS.has(parent.name)) {
+    if (parent.type === 'tag' && UNMARKABLE_TAGS.has(parent.name)) {
       return true
     }
     parent = parent.parent
@@ -80,7 +81,7 @@ function markTitleSource($: CheerioAPI, content: MessageSelection, nodes: TextNo
     coveredLength += nodeLength
     return covered
   })
-  if (!contentNode || coveredNodes.some(node => hasInteractiveAncestor(node, contentNode))) {
+  if (!contentNode || coveredNodes.some(node => hasUnmarkableAncestor(node, contentNode))) {
     return
   }
 
@@ -172,7 +173,7 @@ function renderPostContent(
     getReply($, message, { channel }),
     getImages($, message, { staticProxy, id, index, title }),
     getVideo($, message, { staticProxy, index }),
-    getAudio($, message, { staticProxy }),
+    getAudio($, message, { staticProxy, index }),
     content.html(),
     getImageStickers($, message, { staticProxy, index }),
     getTgsStickers($, message, { staticProxy, index }),

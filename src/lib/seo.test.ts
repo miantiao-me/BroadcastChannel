@@ -10,6 +10,24 @@ describe('page SEO', () => {
 
     expect(result.canonical).toBe('https://preview.example/blog/posts/1')
   })
+
+  it('uses the same-origin static proxy for channel avatar favicons instead of wsrv.nl', () => {
+    const result = getPageSeo({
+      channel: {
+        title: 'Channel',
+        description: '',
+        descriptionHTML: null,
+        avatar: 'https://cdn-telegram.org/avatar.jpg',
+        posts: [],
+      },
+      siteUrl: '/',
+      url: new URL('https://preview.example/'),
+    })
+
+    const iconLink = result.seoParams.extend.link.find(link => link.rel === 'icon')
+    expect(iconLink?.href).toBe('https://preview.example/static/https://cdn-telegram.org/avatar.jpg')
+    expect(iconLink?.href).not.toContain('wsrv.nl')
+  })
 })
 
 describe('sitemap URL helpers', () => {

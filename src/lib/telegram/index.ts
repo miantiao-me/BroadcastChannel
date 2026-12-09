@@ -18,12 +18,11 @@ export async function getChannelPost(id: string): Promise<Post | null> {
 export async function getChannelInfo(params: GetChannelInfoParams = {}): Promise<ChannelInfo> {
   const { before = '', after = '', q = '' } = params
   const { $, channel, telegramHost, staticProxy, reactionsEnabled } = await loadChannelDocument({ before, after, q })
-  const postNodes = $('.tgme_channel_history .tgme_widget_message_wrap').toArray()
+  const postNodes = $('.tgme_channel_history .tgme_widget_message_wrap').toArray().reverse()
   const avatar = $('.tgme_page_photo_image img').attr('src')
   const posts = (await Promise.all(
     postNodes.map((item, index) => extractPost($, item, { channel, telegramHost, staticProxy, index, reactionsEnabled })),
   ))
-    .reverse()
     .filter(isRenderablePost)
 
   const channelInfo: ChannelInfo = {

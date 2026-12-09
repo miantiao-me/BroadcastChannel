@@ -7,8 +7,9 @@ const channel = await getChannelInfo({
   before: Astro.params.cursor,
 })
 const pageSeo: SeoMeta = {
+  title: Astro.params.cursor ? `Older posts before #${Astro.params.cursor}` : 'Older posts',
   noindex: true,
 }
 ---
 
-<PostsPage channel={channel} pageClass="feed" pageHeading={channel.title} pageSeo={pageSeo} pageType="home" />
+<PostsPage channel={channel} pageClass="feed" pageSeo={pageSeo} pageType="home" />

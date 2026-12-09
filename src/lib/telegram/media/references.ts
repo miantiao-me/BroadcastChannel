@@ -19,6 +19,15 @@ export function getReply($: CheerioAPI, message: MessageSelection, options: Repl
 
 export function getForwardedFrom($: CheerioAPI, message: MessageSelection): string {
   const forwardedFrom = message.find('.tgme_widget_message_forwarded_from')
+  if (!forwardedFrom.length) {
+    return ''
+  }
+
+  // Upstream Telegram sometimes omits the source name for private/hidden forwards, leaving a dangling "Forwarded from".
+  const hasSourceName = forwardedFrom.find('.tgme_widget_message_forwarded_from_name, a').text().trim().length > 0
+  if (!hasSourceName && /^forwarded\s+from[\s:：-]*$/i.test(forwardedFrom.text().trim())) {
+    return ''
+  }
 
   for (const linkNode of forwardedFrom.find('a').toArray()) {
     const link = $(linkNode)

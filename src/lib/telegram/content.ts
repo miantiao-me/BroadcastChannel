@@ -45,7 +45,20 @@ export async function modifyHTMLContent($: CheerioAPI, content: MessageSelection
       link.attr('href', normalizeUrlAttribute(href))
     }
 
-    link.attr('title', link.text()).removeAttr('onclick')
+    link.removeAttr('onclick')
+  }
+
+  for (const tableNode of content.find('table').toArray()) {
+    const table = $(tableNode)
+    for (const headerNode of table.find('thead th').toArray()) {
+      const th = $(headerNode)
+      if (!th.attr('scope')) {
+        th.attr('scope', 'col')
+      }
+    }
+    if (!table.parent().hasClass('table-wrapper')) {
+      table.wrap('<div class="table-wrapper" tabindex="0" role="region" aria-label="Data table"></div>')
+    }
   }
 
   for (const [blockquoteIndex, blockquoteNode] of content.find('blockquote[expandable]').toArray().entries()) {
@@ -71,7 +84,11 @@ export async function modifyHTMLContent($: CheerioAPI, content: MessageSelection
 
   for (const preNode of content.find('pre').toArray()) {
     const pre = $(preNode)
-    pre.addClass('code')
+    pre
+      .addClass('code')
+      .attr('tabindex', '0')
+      .attr('role', 'region')
+      .attr('aria-label', 'Code block')
 
     try {
       pre.find('br').replaceWith('\n')
@@ -88,6 +105,9 @@ export async function modifyHTMLContent($: CheerioAPI, content: MessageSelection
         continue
       }
 
+      if (language !== 'text') {
+        pre.attr('aria-label', `${language} code`)
+      }
       const highlightedCode = prism.highlight(code, grammar, language)
       pre.html(`<code class="language-${language}">${highlightedCode}</code>`)
     }

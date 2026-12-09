@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PostEntry from '../components/PostEntry.astro'
+import { hasLeadContentImage } from '../lib/sanitize'
 import type { ChannelInfo, SeoMeta } from '../types'
 
 const { SITE_URL } = Astro.locals
@@ -29,16 +30,26 @@ const beforeCursor = posts[posts.length - 1]?.id
 const afterCursor = posts[0]?.id
 const hasOlderPosts = showOlder && beforeCursor && Number(beforeCursor) > 1
 const hasNewerPosts = showNewer && afterCursor
+const expectElementId = isDetail && posts[0]?.id ? `post-${posts[0].id}` : undefined
+const leadImagePostId = isDetail
+  ? posts[0]?.id
+  : posts.slice(0, 2).find((post) => hasLeadContentImage(post.content))?.id
 ---
 
-<BaseLayout channel={channel} pageClass={pageClass} seo={pageSeo} pageType={pageType}>
-  {pageHeading ? <h1 class="sr-only">{pageHeading}</h1> : null}
+<BaseLayout channel={channel} expectElementId={expectElementId} pageClass={pageClass} seo={pageSeo} pageType={pageType}>
+  {pageHeading ? <h2 class="sr-only">{pageHeading}</h2> : null}
   <slot name="header" />
   <ol class="posts-feed" aria-label={isDetail ? 'Post' : 'Posts'}>
     {
       posts.map((post) => (
         <li>
-          <PostEntry post={post} isDetail={isDetail} channelAvatar={channel.avatar} channelTitle={channel.title} />
+          <PostEntry
+            post={post}
+            isDetail={isDetail}
+            promoteLeadImage={Boolean(leadImagePostId && post.id === leadImagePostId)}
+            channelAvatar={channel.avatar}
+            channelTitle={channel.title}
+          />
         </li>
       ))
     }
@@ -48,12 +59,12 @@ const hasNewerPosts = showNewer && afterCursor
     hasOlderPosts || hasNewerPosts ? (
       <nav class="pagination" aria-label="Pagination">
         {hasOlderPosts ? (
-          <a href={`${SITE_URL}before/${beforeCursor}`} title="Older posts" aria-label="Older posts" class="older">
+          <a href={`${SITE_URL}before/${beforeCursor}`} aria-label="Older posts" class="older">
             <span aria-hidden="true">←</span>
           </a>
         ) : null}
         {hasNewerPosts ? (
-          <a href={`${SITE_URL}after/${afterCursor}`} title="Newer posts" aria-label="Newer posts" class="newer">
+          <a href={`${SITE_URL}after/${afterCursor}`} aria-label="Newer posts" class="newer">
             <span aria-hidden="true">→</span>
           </a>
         ) : null}

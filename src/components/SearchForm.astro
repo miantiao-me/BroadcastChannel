@@ -1,7 +1,11 @@
 ---
 import SearchField from './SearchField.astro'
 
-const { action, googleSearchSite } = Astro.props
+const { action, googleSearchSite, query } = Astro.props as {
+  action: string
+  googleSearchSite?: string
+  query?: string
+}
 
 const searchLabelText = 'Search'
 const searchIconPath = 'm14.2 14.2 3.3 3.3M8.8 15.1a6.3 6.3 0 1 1 0-12.6 6.3 6.3 0 0 1 0 12.6Z'
@@ -15,11 +19,15 @@ const searchIconPath = 'm14.2 14.2 3.3 3.3M8.8 15.1a6.3 6.3 0 1 1 0-12.6 6.3 6.3
     </svg>
     <span class="sr-only">{searchLabelText}</span>
   </summary>
-  <form action={action} method="get" role="search" aria-label="Site search">
-    <SearchField id="mobile-search-query" googleSearchSite={googleSearchSite} />
-  </form>
+  <search aria-label="Site search">
+    <form action={action} method="get">
+      <SearchField id="mobile-search-query" googleSearchSite={googleSearchSite} query={query} />
+    </form>
+  </search>
 </details>
 
-<form class="desktop-search" action={action} method="get" role="search" aria-label="Site search">
-  <SearchField id="desktop-search-query" googleSearchSite={googleSearchSite} />
-</form>
+<search class="desktop-search" aria-label="Site search">
+  <form action={action} method="get">
+    <SearchField id="desktop-search-query" googleSearchSite={googleSearchSite} query={query} />
+  </form>
+</search>

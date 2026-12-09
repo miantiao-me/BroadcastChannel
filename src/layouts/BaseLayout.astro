@@ -10,8 +10,9 @@ import { getPageSeo } from '../lib/seo'
 import type { ChannelInfo, SeoMeta } from '../types'
 
 const { SITE_URL, RSS_URL, RSS_PREFIX } = Astro.locals
-const { channel, pageClass, pageType, seo } = Astro.props as {
+const { channel, expectElementId, pageClass, pageType, seo } = Astro.props as {
   channel: ChannelInfo
+  expectElementId?: string
   pageClass?: string
   pageType: 'home' | 'post' | 'page'
   seo?: SeoMeta
@@ -30,6 +31,7 @@ const { currentPathname, hasCustomTitle, linksPathname, seoParams, siteRootPathn
 
 const GOOGLE_SEARCH_SITE = getEnv(import.meta.env, 'GOOGLE_SEARCH_SITE')
 const searchAction = GOOGLE_SEARCH_SITE ? 'https://www.google.com/search' : `${SITE_URL}search/result`
+const searchQuery = Astro.url.searchParams.get('q')?.trim() || ''
 
 const HEADER_INJECT = getEnv(import.meta.env, 'HEADER_INJECT')
 const FOOTER_INJECT = getEnv(import.meta.env, 'FOOTER_INJECT')
@@ -44,8 +46,10 @@ const skipLinkText = 'Skip to main content'
 <html lang={locale ?? 'en'}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="text-scale" content="scale" />
+    {expectElementId && <link rel="expect" href={`#${expectElementId}`} blocking="render" />}
     <link rel="alternate" type="application/rss+xml" title={`${RSS_PREFIX}${channel?.title}`} href={RSS_URL} />
     <SEO
       titleTemplate={hasCustomTitle ? `%s | ${siteTitle}` : undefined}
@@ -63,12 +67,12 @@ const skipLinkText = 'Skip to main content'
     <a href="#main-content" class="skip-link">{skipLinkText}</a>
     <SiteHeader channel={channel}>
       <SiteNavigation
-        channelTitle={channel?.title}
         currentPathname={currentPathname}
         googleSearchSite={GOOGLE_SEARCH_SITE}
         linksPathname={linksPathname}
         navs={navs}
         searchAction={searchAction}
+        searchQuery={searchQuery}
         showLinks={Boolean(LINKS)}
         showTags={Boolean(TAGS)}
         siteRootPathname={siteRootPathname}
@@ -76,7 +80,7 @@ const skipLinkText = 'Skip to main content'
         tagsPathname={tagsPathname}
       />
     </SiteHeader>
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />

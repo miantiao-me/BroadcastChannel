@@ -23,6 +23,10 @@ const channel = {
   ...(channelInfo || {}),
   posts: [post],
 }
+const postSeo = {
+  ...post,
+  title: post.title.trim() || `Post #${post.id}`,
+}
 ---
 
 <PostsPage
@@ -30,7 +34,7 @@ const channel = {
   before={false}
   after={false}
   isDetail={true}
-  pageHeading={post.title || channel.title}
-  pageSeo={post}
+  pageHeading={postSeo.title}
+  pageSeo={postSeo}
   pageType="post"
 />

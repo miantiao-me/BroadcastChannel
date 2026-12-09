@@ -10,11 +10,13 @@ function messageWith(html: string) {
 }
 
 describe('sticker renderers', () => {
-  it('keeps valid image sticker output unchanged', () => {
+  it('omits loading on above-the-fold image stickers and lazy-loads offscreen ones', () => {
     const { $, message } = messageWith('<i class="tgme_widget_message_sticker" data-webp="https://cdn-telegram.org/sticker.webp"></i>')
 
-    expect(getImageStickers($, message, { staticProxy: '/static/' }))
-      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" loading="eager" />')
+    expect(getImageStickers($, message, { staticProxy: '/static/', index: 0 }))
+      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" />')
+    expect(getImageStickers($, message, { staticProxy: '/static/', index: 3 }))
+      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" loading="lazy" />')
   })
 
   it('falls back when an image sticker has no URL', () => {
@@ -92,7 +94,9 @@ describe('sticker renderers', () => {
     expect(images.filter('.sticker')).toHaveLength(2)
     expect(images.first().hasClass('fallback')).toBe(true)
     expect(images.first().attr('alt')).toBe('Sticker')
-    expect(images.first().attr('loading')).toBe('eager')
+    expect(images.first().attr('width')).toBe('256')
+    expect(images.first().attr('height')).toBe('256')
+    expect(images.first().attr('loading')).toBeUndefined()
     expect(rendered('video').hasClass('sticker')).toBe(true)
   })
 

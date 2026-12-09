@@ -1,6 +1,6 @@
 import type { CheerioAPI } from 'cheerio'
 import type { IndexedStaticProxyOptions, MessageSelection } from '../types'
-import { getImageLoading, getMaybeProxiedSrcset, getMaybeProxiedUrl } from './utils'
+import { getImageLoading, getImageLoadingAttribute, getMaybeProxiedSrcset, getMaybeProxiedUrl } from './utils'
 
 const STICKER_FALLBACK = '<span class="sticker-fallback" role="img" aria-label="Sticker unavailable">Sticker unavailable</span>'
 
@@ -11,22 +11,23 @@ function getNonEmptyAttribute(value: string | undefined): string | null {
 export function getVideoStickers($: CheerioAPI, message: MessageSelection, options: IndexedStaticProxyOptions): string {
   const { staticProxy = '', index = 0 } = options
   const fragments: string[] = []
-  const loading = getImageLoading(index)
+  const loadingAttr = getImageLoadingAttribute(index)
+  const preload = index > 1 ? 'none' : 'metadata'
 
   for (const videoNode of message.find('.js-videosticker_video').toArray()) {
     const videoSrc = getNonEmptyAttribute($(videoNode).attr('src'))
     const imageSrc = getNonEmptyAttribute($(videoNode).find('img').attr('src'))
 
     const image = imageSrc
-      ? `<img class="sticker" src="${getMaybeProxiedUrl(staticProxy, imageSrc)}" alt="Video sticker" width="256" height="256" loading="${loading}" />`
+      ? `<img class="sticker" src="${getMaybeProxiedUrl(staticProxy, imageSrc)}" alt="Video sticker" width="256" height="256"${loadingAttr} />`
       : ''
     let media = image || STICKER_FALLBACK
     if (videoSrc) {
       media = image
-        ? `<video class="sticker" src="${getMaybeProxiedUrl(staticProxy, videoSrc)}" width="256" height="256" aria-label="Video sticker" preload muted autoplay loop playsinline disablepictureinpicture>
+        ? `<video class="sticker" src="${getMaybeProxiedUrl(staticProxy, videoSrc)}" width="256" height="256" aria-label="Video sticker" controls preload="${preload}"${loadingAttr} muted autoplay loop playsinline disablepictureinpicture>
         ${image}
       </video>`
-        : `<video class="sticker" src="${getMaybeProxiedUrl(staticProxy, videoSrc)}" width="256" height="256" aria-label="Video sticker" preload muted autoplay loop playsinline disablepictureinpicture></video>`
+        : `<video class="sticker" src="${getMaybeProxiedUrl(staticProxy, videoSrc)}" width="256" height="256" aria-label="Video sticker" controls preload="${preload}"${loadingAttr} muted autoplay loop playsinline disablepictureinpicture></video>`
     }
 
     fragments.push(`
@@ -42,14 +43,14 @@ export function getVideoStickers($: CheerioAPI, message: MessageSelection, optio
 export function getImageStickers($: CheerioAPI, message: MessageSelection, options: IndexedStaticProxyOptions): string {
   const { staticProxy = '', index = 0 } = options
   const fragments: string[] = []
-  const loading = getImageLoading(index)
+  const loadingAttr = getImageLoadingAttribute(index)
 
   for (const imageNode of message.find('.tgme_widget_message_sticker').toArray()) {
     const imageSrc = getNonEmptyAttribute($(imageNode).attr('data-webp'))
 
     fragments.push(
       imageSrc
-        ? `<img class="sticker w-64" src="${getMaybeProxiedUrl(staticProxy, imageSrc)}" alt="Sticker" width="256" height="256" loading="${loading}" />`
+        ? `<img class="sticker w-64" src="${getMaybeProxiedUrl(staticProxy, imageSrc)}" alt="Sticker" width="256" height="256"${loadingAttr} />`
         : STICKER_FALLBACK,
     )
   }
@@ -95,7 +96,22 @@ export function getTgsStickers($: CheerioAPI, message: MessageSelection, options
       continue
     }
 
-    root.find('img').addClass('sticker').attr('alt', 'Sticker').attr('loading', loading)
+    for (const imgNode of root.find('img').toArray()) {
+      const img = $(imgNode)
+      img.addClass('sticker').attr('alt', 'Sticker')
+      if (!img.attr('width')) {
+        img.attr('width', '256')
+      }
+      if (!img.attr('height')) {
+        img.attr('height', '256')
+      }
+      if (loading) {
+        img.attr('loading', loading)
+      }
+      else {
+        img.removeAttr('loading')
+      }
+    }
     root.find('video').addClass('sticker')
     fragments.push($.html(root))
   }

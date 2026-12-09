@@ -8,7 +8,7 @@ const channel = await getChannelInfo({
   q,
 })
 const pageSeo: SeoMeta = {
-  title: q,
+  title: q ? `Search: ${q}` : 'Search',
   noindex: true,
 }
 ---

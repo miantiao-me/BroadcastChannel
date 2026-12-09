@@ -3,24 +3,24 @@ import type { NavItem } from '../types'
 import SearchForm from './SearchForm.astro'
 
 const {
-  channelTitle,
   currentPathname,
   googleSearchSite,
   linksPathname,
   navs = [],
   searchAction,
+  searchQuery,
   showLinks,
   showTags,
   siteRootPathname,
   siteUrl,
   tagsPathname,
 } = Astro.props as {
-  channelTitle?: string
   currentPathname: string
   googleSearchSite?: string
   linksPathname: string
   navs?: NavItem[]
   searchAction: string
+  searchQuery?: string
   showLinks?: boolean
   showTags?: boolean
   siteRootPathname: string
@@ -47,16 +47,12 @@ const primaryNavItems = [
 ].filter((item): item is { href: string; pathname: string; title: string } => Boolean(item))
 ---
 
-<nav class="site-navigation" aria-label="Primary navigation">
+<nav class="site-navigation" aria-label="Primary">
   <ul>
     {
       primaryNavItems.map((nav) => (
         <li>
-          <a
-            href={nav.href}
-            title={nav.title === 'Home' ? channelTitle : nav.title}
-            aria-current={currentPathname === nav.pathname ? 'page' : undefined}
-          >
+          <a href={nav.href} aria-current={currentPathname === nav.pathname ? 'page' : undefined}>
             {nav.title}
           </a>
         </li>
@@ -65,12 +61,12 @@ const primaryNavItems = [
     {
       navs.map((nav) => (
         <li>
-          <a href={nav.href} title={nav.title} target="_blank" rel="noopener noreferrer">
+          <a href={nav.href} target="_blank" rel="noopener noreferrer">
             {nav.title}
           </a>
         </li>
       ))
     }
   </ul>
-  <SearchForm action={searchAction} googleSearchSite={googleSearchSite} />
+  <SearchForm action={searchAction} googleSearchSite={googleSearchSite} query={searchQuery} />
 </nav>

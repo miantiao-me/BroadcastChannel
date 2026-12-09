@@ -10,8 +10,12 @@ const STYLE_DIMENSION_REGEX = {
 } as const
 const STYLE_PADDING_TOP_REGEX = /padding-top:\s*(\d+(?:\.\d+)?)%/i
 
-export function getImageLoading(index: number): 'eager' | 'lazy' {
-  return index > 15 ? 'lazy' : 'eager'
+export function getImageLoading(index: number): 'lazy' | undefined {
+  return index > 1 ? 'lazy' : undefined
+}
+
+export function getImageLoadingAttribute(index: number): string {
+  return getImageLoading(index) ? ' loading="lazy"' : ''
 }
 
 export function getMaybeProxiedUrl(staticProxy: string, url: string): string {

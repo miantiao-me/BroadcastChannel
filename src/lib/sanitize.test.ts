@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeContentHtml, sanitizeFeedHtml } from './sanitize'
+import { hasLeadContentImage, sanitizeContentHtml, sanitizeFeedHtml } from './sanitize'
 
 describe('sanitizeContentHtml', () => {
   it('preserves allowed images, including images with the modal-img class', () => {
@@ -14,6 +14,52 @@ describe('sanitizeContentHtml', () => {
     expect(result).toContain('alt="Ordinary image"')
     expect(result).toContain('src="modal.jpg"')
     expect(result).toContain('class="photo modal-img"')
+  })
+
+  it('promotes lead media priority on detail views while keeping modal images lazy and low priority', () => {
+    const result = sanitizeContentHtml(
+      `
+      <p>
+        <img src="emoji.png" alt="" class="tg-emoji" loading="lazy">
+        <img src="first.jpg" alt="First photo" loading="lazy">
+        <dialog class="modal" popover="auto">
+          <img src="first.jpg" alt="First photo" class="modal-img" loading="lazy" fetchpriority="low">
+        </dialog>
+        <img src="second.jpg" alt="Second photo" loading="lazy">
+        <video src="clip.mp4" preload="none" loading="lazy" controls></video>
+        <audio src="voice.ogg" preload="none" loading="lazy" controls></audio>
+      </p>
+      `,
+      { isDetail: true, promoteLeadImage: true },
+    )
+
+    expect(result).toContain('<img src="first.jpg" alt="First photo" fetchpriority="high" />')
+    expect(result).toContain('<img src="second.jpg" alt="Second photo" />')
+    expect(result).not.toContain('src="second.jpg" alt="Second photo" fetchpriority="high"')
+    expect(result).toContain('class="modal-img" loading="lazy" fetchpriority="low"')
+    expect(result).toContain('<video src="clip.mp4" preload="metadata" controls></video>')
+    expect(result).toContain('<audio src="voice.ogg" preload="metadata" controls></audio>')
+  })
+
+  it('promotes only the first lead image on feed views without changing media elements', () => {
+    const result = sanitizeContentHtml(
+      `
+      <img src="lead.jpg" alt="Lead" loading="lazy">
+      <video src="clip.mp4" preload="none" loading="lazy" controls></video>
+      `,
+      { promoteLeadImage: true },
+    )
+
+    expect(result).toContain('<img src="lead.jpg" alt="Lead" fetchpriority="high" />')
+    expect(result).toContain('<video src="clip.mp4" preload="none" loading="lazy" controls></video>')
+  })
+})
+
+describe('hasLeadContentImage', () => {
+  it('ignores emoji and modal-img images when detecting lead content images', () => {
+    expect(hasLeadContentImage('<p>Text only</p>')).toBe(false)
+    expect(hasLeadContentImage('<img class="tg-emoji" src="e.png"><img class="modal-img" src="m.jpg">')).toBe(false)
+    expect(hasLeadContentImage('<img class="tg-emoji" src="e.png"><img src="photo.jpg" alt="Photo">')).toBe(true)
   })
 })
 

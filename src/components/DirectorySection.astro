@@ -14,8 +14,8 @@ const { id, title, items } = Astro.props as {
 const titleId = id ?? `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'section'}-title`
 ---
 
-<section class="directory" aria-labelledby={titleId}>
-  <h1 id={titleId}>{title}</h1>
+<section class="directory">
+  <h2 id={titleId}>{title}</h2>
 
   <ul class="tags directory-list" role="list">
     {
@@ -23,7 +23,7 @@ const titleId = id ?? `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'sec
         <li>
           <a
             href={item.href}
-            title={item.title ?? item.label}
+            title={item.title && item.title !== item.label ? item.title : undefined}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
           >
