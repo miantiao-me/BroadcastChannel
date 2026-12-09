@@ -9,7 +9,7 @@ import { getEnv, parseDelimitedItems } from '../lib/env'
 import { getPageSeo } from '../lib/seo'
 import type { ChannelInfo, SeoMeta } from '../types'
 
-const { SITE_URL, RSS_URL, RSS_PREFIX } = Astro.locals
+const { SITE_URL, RSS_URL, ATOM_URL, RSS_PREFIX } = Astro.locals
 const { channel, expectElementId, pageClass, pageType, seo } = Astro.props as {
   channel: ChannelInfo
   expectElementId?: string
@@ -51,6 +51,7 @@ const skipLinkText = 'Skip to main content'
     <meta name="text-scale" content="scale" />
     {expectElementId && <link rel="expect" href={`#${expectElementId}`} blocking="render" />}
     <link rel="alternate" type="application/rss+xml" title={`${RSS_PREFIX}${channel?.title}`} href={RSS_URL} />
+    <link rel="alternate" type="application/atom+xml" title={`${RSS_PREFIX}${channel?.title}`} href={ATOM_URL} />
     <SEO
       titleTemplate={hasCustomTitle ? `%s | ${siteTitle}` : undefined}
       titleDefault={siteTitle || seoParams.description}

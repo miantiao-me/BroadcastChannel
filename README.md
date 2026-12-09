@@ -13,7 +13,7 @@ English | [简体中文](./README.zh-cn.md)
 - **Turn your Telegram Channel into a MicroBlog**
 - **SEO friendly** `/sitemap.xml`
 - **0 JS on the browser side**
-- **RSS and RSS JSON** `/rss.xml` `/rss.json`
+- **RSS, Atom, and JSON Feed** `/rss.xml` `/atom.xml` `/rss.json`
 
 ## 🪧 Demo
 

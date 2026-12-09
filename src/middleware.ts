@@ -37,6 +37,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.SITE_URL = `${import.meta.env.SITE ?? ''}${import.meta.env.BASE_URL}`
   context.locals.RSS_URL = `${context.locals.SITE_URL}rss.xml`
+  context.locals.ATOM_URL = `${context.locals.SITE_URL}atom.xml`
   context.locals.RSS_PREFIX = ''
 
   const querySearch = context.url.searchParams.get('q') || ''
@@ -47,6 +48,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (context.url.pathname.startsWith('/search') && searchQuery.startsWith('#')) {
     const tag = searchQuery.replace('#', '')
     context.locals.RSS_URL = `${context.locals.SITE_URL}rss.xml?tag=${encodeURIComponent(tag)}`
+    context.locals.ATOM_URL = `${context.locals.SITE_URL}atom.xml?tag=${encodeURIComponent(tag)}`
     context.locals.RSS_PREFIX = `${tag} | `
   }
 

@@ -16,8 +16,10 @@ describe('middleware CORS', () => {
   it.each([
     '/rss.xml',
     '/rss.json',
+    '/atom.xml',
     '/rss.xml?tag=astro',
     '/rss.json?tag=astro',
+    '/atom.xml?tag=astro',
     '/sitemap.xml',
     '/sitemap/20.xml',
     '/rules/prefetch.json',
@@ -134,6 +136,7 @@ describe('middleware response handling', () => {
     expect(context.rewrite).toHaveBeenCalledWith('/search/result?q=%23astro')
     expect(next).not.toHaveBeenCalled()
     expect(context.locals.RSS_URL).toBe(`${context.locals.SITE_URL}rss.xml?tag=astro`)
+    expect(context.locals.ATOM_URL).toBe(`${context.locals.SITE_URL}atom.xml?tag=astro`)
     expect(context.locals.RSS_PREFIX).toBe('astro | ')
     expect(response.headers.get('Speculation-Rules')).toBe('"/rules/prefetch.json"')
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, s-maxage=300')
