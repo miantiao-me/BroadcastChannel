@@ -26,10 +26,10 @@ const {
 }
 const posts = channel.posts ?? []
 
-const beforeCursor = posts[posts.length - 1]?.id
-const afterCursor = posts[0]?.id
-const hasOlderPosts = showOlder && beforeCursor && Number(beforeCursor) > 1
-const hasNewerPosts = showNewer && afterCursor
+const beforeCursor = channel.beforeCursor
+const afterCursor = channel.afterCursor
+const hasOlderPosts = Boolean(showOlder && beforeCursor)
+const hasNewerPosts = Boolean(showNewer && afterCursor)
 const expectElementId = isDetail && posts[0]?.id ? `post-${posts[0].id}` : undefined
 const leadImagePostId = isDetail
   ? posts[0]?.id

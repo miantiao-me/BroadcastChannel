@@ -24,6 +24,8 @@ export interface ChannelInfo {
   description: string
   descriptionHTML: string | null
   avatar: string | undefined
+  beforeCursor?: string
+  afterCursor?: string
 }
 
 export interface SeoMeta {
