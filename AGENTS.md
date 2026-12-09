@@ -53,6 +53,7 @@
 ## Code and content conventions
 
 - Server-rendered HTML is the default; keep browser JS near zero. Telegram comments are the deliberate exception.
+- **Browser Support:** Baseline Widely Available is the default target. Pure HTML/CSS progressive-enhancement Newly/Limited Available features (such as `fetchpriority`, `text-wrap: pretty`, `@starting-style`, `scrollbar-color`, `<video loading="lazy">`, `<meta name="text-scale">`, `<link rel="expect" blocking="render">`, and Speculation Rules) may be adopted directly without introducing client-side JS polyfills, preserving the near-zero JS architecture.
 - API-style routes must return `Response`/`Response.json`, not Express-like objects.
 - Follow ESLint formatting: 2 spaces, LF, UTF-8, single quotes, usually no semicolons; let `pnpm lint:fix` settle import order.
 - Preserve local naming: Astro components and layouts use `PascalCase.astro`; pages follow Astro route syntax.

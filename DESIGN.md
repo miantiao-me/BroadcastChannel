@@ -20,16 +20,16 @@ colors:
   base-dark-code-text: "#ddd"
   base-dark-blockquote: "#ccc"
   sepia-background: "#f4f1ec"
-  sepia-heading: "#333"
+  sepia-heading: "#181513"
   sepia-text: "#181513"
-  sepia-link: "#5a6570"
+  sepia-link: "#3e5469"
   sepia-visited: "#725f82"
   sepia-code-background: "#f9f9f9"
   sepia-code-text: "#24201d"
   sepia-blockquote: "#333"
   sepia-accent: "#b23b00"
   sepia-line: "rgba(0, 0, 0, 0.07)"
-  sepia-link-hover: "#3f4850"
+  sepia-link-hover: "#273847"
   sepia-muted: "#706862"
   sepia-surface: "#fff"
 typography:
@@ -49,11 +49,11 @@ typography:
     fontSize: 1.5em
     lineHeight: 1.25
   sepia-body:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
     fontSize: 1em
     lineHeight: 1.5
   sepia-site-title:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
     fontSize: 1.25rem
     fontWeight: 600
     lineHeight: 1.25
@@ -182,15 +182,17 @@ Bear's Base visited color, `#8b6fcb`, is an explicit compatibility exception: ag
 
 Tailwind v4's `@theme` block bridges public variables into internal utility tokens. In particular, `--color-code` maps to `--code-background-color`, so it means the code **background**, not code text.
 
-Base and Aria declare `color-scheme: light dark` and follow the system preference. Sepia, HN News, TG Channel, ZAE, and Polar fix `color-scheme: light`; every Terminal palette fixes `color-scheme: dark`. Polar uses a white canvas and alpha-black ink. CSS overrides affect the rendered page only. The manifest colors and hard-coded `theme-color` metadata remain at their Base values and do not automatically follow an override or user CSS.
+Base and Aria declare `color-scheme: light dark` and follow the system preference. Sepia, HN News, TG Channel, ZAE, and Polar fix `color-scheme: light`; every Terminal palette fixes `color-scheme: dark`. Polar uses a white canvas and alpha-black ink. `<head>` declares `<meta name="color-scheme" content="light dark" />` and `<meta name="text-scale" content="scale" />` (without hard-coding a static `theme-color`), so browser chrome and OS text scaling adapt naturally across themes. CSS overrides affect the rendered page only; the web manifest metadata stays at its Base values.
 
 ## Typography
 
-Base preserves Bear's public font semantics: body copy and Tailwind's `font-sans` bridge use `--font-secondary`, while `h1`–`h6` use `--font-main`. Both variables resolve to `Verdana, sans-serif`; `--font-scale` is `1em`. The body line height is `1.5`, main content uses `1.6`, and headings use `1.25`.
+Base preserves Bear's public font semantics: body copy and Tailwind's `font-sans` bridge use `--font-secondary`, while `h1`–`h6` use `--font-main`. Both variables resolve to `Verdana, sans-serif`; `--font-scale` is `1em`. The body line height is `1.5`, main content uses `1.6` (`1.75` when the document language is Chinese, because CJK glyphs fill the em box), and headings use `1.25`.
 
 The Base site title is `1.5em`, reduced to `1.2em` at the small breakpoint. Content headings follow the restrained Tailwind scale already applied in `content/typography.css`, and post metadata is smaller than body copy. Do not introduce a separate display face or enlarge feed typography into a magazine-style hierarchy.
 
-Sepia intentionally replaces both public font families with its system sans-serif stack. Its site title is `1.25rem` at weight `600`; Sepia is not a Verdana variant. Aria also uses a system sans-serif stack with a restrained editorial hierarchy. All Terminal palettes use the same Fira Code–first monospace stack (`'Fira Code', Monaco, Consolas, 'Ubuntu Mono', monospace`) for headings, controls, metadata, and body copy; Fira Code is loaded from Google Fonts when the network is available and falls back to the system mono faces otherwise. HN News keeps typography small and information-dense, TG Channel uses a familiar system-sans message hierarchy, and ZAE combines restrained editorial headings with technical monospace accents. None of these three themes bundles a font from its visual reference. Polar uses only a system sans-serif stack and bundles no fonts or assets.
+Sepia intentionally replaces both public font families with its system sans-serif stack. Its site title is `1.25rem` at weight `600`; Sepia is not a Verdana variant. Aria also uses a system sans-serif stack with a restrained editorial hierarchy; on wide screens its post content is `1.0625rem`. All Terminal palettes use the same Fira Code–first monospace stack (`'Fira Code', Monaco, Consolas, 'Ubuntu Mono', …CJK fallbacks, monospace`) for headings, controls, metadata, and body copy; Fira Code is loaded from Google Fonts when the network is available and falls back to the system mono faces otherwise. HN News keeps its top bar, ranks, story titles, and metadata compact, while full post content uses a readable `15px`/`1.75` Verdana-first stack (`16px` on small screens). TG Channel uses a familiar system-sans message hierarchy with `1rem` message text. ZAE pairs restrained serif headings with a monospace body whose CJK text falls back to system sans-serif faces. None of these three themes bundles a font from its visual reference. Polar uses only a system sans-serif stack, sets post content to `1.0625rem`, and bundles no fonts or assets.
+
+Every theme reads with the same baseline: body copy of at least `15px`, roughly 40–45 CJK characters per desktop line, supporting text no smaller than `12px`, and no synthesized italics, uppercase, or letter-spacing on CJK text. Every non-Base stack lists `'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei'` before its generic family so Chinese never falls back to a serif or bitmap monospace face; Base keeps Bear's `Verdana, sans-serif`, which already falls back to system CJK sans-serif faces.
 
 ## Layout
 
@@ -198,21 +200,21 @@ Sepia intentionally replaces both public font families with its system sans-seri
 
 Base uses `37.5rem` as both Tailwind's `sm` bridge and the explicit mobile `max-width` breakpoint. At that boundary the header becomes two columns, the avatar and title shrink, social links move below them, desktop search is hidden, and the accessible `<details>` mobile search appears. Sepia uses the same breakpoint for its feed and directory adjustments. Polar keeps the shell and complete feed in one centered column with a `760px` maximum content width.
 
-Base gives `#main-content` `2rem` top padding and `1rem` bottom padding. Its feed entries use a divider and `2.75rem` separation. Sepia changes only the main top padding to `1.75rem`, removes the feed divider and separation, then uses a timestamp dot and narrow vertical rail. Aria uses an `820px` width, generous whitespace, a dashed square-line grid wash, dashed details, and section dividers; Terminal uses an `864px` width, compact blocks, an accent logo rail, thick accent media frames, and subtle solid feed separators. HN News keeps every full post visible while adding a compact story-title hierarchy above its metadata and content. TG Channel presents one centered column of messages with the real channel avatar repeated for each entry; it has no profile card or secondary column. ZAE reduces the shell to a compact identity header, technical toolbar, and framed document sheet. Every theme retains the complete Telegram stream and responsive media behavior.
+Base gives `#main-content` `2rem` top padding and `1rem` bottom padding. Its feed entries use a divider and `2.75rem` separation. Sepia changes only the main top padding to `1.75rem`, removes the feed divider and separation, then uses a timestamp dot and narrow vertical rail; each date sits close to its own content, with larger spacing between posts inside the rail. Aria uses a `760px` width, generous whitespace, a dashed square-line grid wash that scrolls away with the header, dashed details, and section dividers; Terminal uses a `45rem` width, compact blocks, an accent logo rail, thick accent media frames (one frame around a whole gallery, `4px` on small screens), and subtle solid feed separators. HN News keeps every full post visible while adding a compact story-title hierarchy above its metadata and content; each post, including its media and divider, is limited to `640px`. TG Channel presents one centered column of messages, sharing the header's `--width` column, with the real channel avatar repeated for each entry; it has no profile card or secondary column. ZAE reduces the shell to a compact identity header, technical toolbar, and framed document sheet on wide screens; at the small breakpoint the toolbar and a single sheet run edge to edge. Every theme retains the complete Telegram stream and responsive media behavior.
 
-Cross-document CSS View Transitions are enabled with `navigation: auto`. Keep `site-title` stable for the title link and `post-{id}` stable for each post article. Motion is progressive enhancement; reduced-motion preferences collapse animation and smooth scrolling.
+Cross-document CSS View Transitions are enabled inside `@media (prefers-reduced-motion: no-preference)` with `navigation: auto` (and explicitly disabled with `navigation: none` under `prefers-reduced-motion: reduce`). Keep `site-title` stable for the title link and `post-{id}` stable for each post article; detail pages emit `<link rel="expect" href="#post-{id}" blocking="render">` so cross-document morphs wait for the post element. Motion is progressive enhancement gated per-rule by `prefers-reduced-motion: no-preference` rather than a global `0.01ms` reset.
 
 ## Elevation & Depth
 
 Base is flat: `--shadow-soft` is `none`, panel surfaces stay on the page background, and hierarchy comes from whitespace, text contrast, one-pixel borders or dashed rules, plus occasional 3px accent rails on expandable content and text link previews.
 
-Sepia adds only shallow paper depth through four low-alpha shadow steps. Use it on the avatar, description, small navigation surfaces, reactions, pagination, and media. Aria and Terminal keep `--shadow-soft: none`; their hierarchy comes from grids, borders, surfaces, and spacing. HN News and ZAE rely primarily on flat color, rules, and typography; TG Channel may distinguish the light content surface from its cool page backdrop, but the post sequence must remain one coherent feed rather than a generic dashboard card grid. Polar is entirely flat: hierarchy uses alpha-black ink, whitespace, and solid rules, with no shadows or patterns. Do not add heavier shadows.
+Sepia adds only shallow paper depth through four low-alpha shadow steps. Use it on the avatar, description, small navigation surfaces, reactions, pagination, and media. Aria and Terminal keep `--shadow-soft: none`; their hierarchy comes from grids, borders, surfaces, and spacing. HN News relies primarily on flat color, rules, and typography, and ZAE is entirely flat with no shadows; TG Channel may distinguish the light content surface from its plain cool page backdrop, but the post sequence must remain one coherent feed rather than a generic dashboard card grid. Polar is entirely flat: hierarchy uses alpha-black ink, whitespace, and solid rules, with no shadows or patterns. Do not add heavier shadows.
 
 ## Shapes
 
 Base's panel, chip, and media radius variables are all square (`0`, represented by the normative `base-none: 0px` token). Circular avatars and selected controls such as back-to-top, expandable toggles, and modal close buttons are deliberate exceptions; paid reactions use the implemented `999px` pill. Base pagination has no border radius.
 
-Sepia changes the same radius bridge to `3px` panels, `4px` chips, and `8px` media. Aria uses `8px` panels, `4px` chips, and `20px` media. Terminal returns all panels, chips, media, avatars, and controls to square corners. HN News stays restrained and mostly square, TG Channel uses rounded preview-style surfaces and controls, and ZAE favors crisp editorial geometry. Pagination becomes circular only in Sepia; timeline dots and circular controls use `50%` in CSS rather than a dimension token.
+Sepia changes the same radius bridge to `3px` panels, `4px` chips, and `8px` media. Aria uses `8px` panels, `4px` chips, and `20px` media. Terminal returns all panels, chips, media, avatars, and controls to square corners. HN News stays restrained and mostly square, TG Channel uses rounded preview-style surfaces and controls, ZAE returns panels, chips, and media to square corners, and Polar uses `4px` panels, `2px` chips, and `6px` media. Pagination becomes circular only in Sepia; timeline dots and circular controls use `50%` in CSS rather than a dimension token.
 
 ## Components
 
@@ -238,7 +240,7 @@ BroadcastChannel hooks include `body.feed`, `ol.posts-feed`, `.post-entry`, `.po
 
 Feed markup is an `ol.posts-feed` of complete Telegram posts, not Bear's `ul.blog-posts` title list. HN News reveals the real story-title hook but retains the complete post beneath it. TG Channel reveals the real per-entry avatar, channel title, and message time to form one message column; these hooks do not create a profile card. Tags use `p.tags.post-tags`. There are no `/blog` or `/feed` routes, post detail keeps its page heading visually hidden, and no subscribe interface is invented. Keep navigation and utility controls restrained so they support rather than compete with the feed.
 
-Navigation, responsive search, expandable content, spoilers, image popovers, pagination, and back-to-top behavior use HTML and CSS rather than application JavaScript. Telegram comments on post detail are the sole intentional browser-script exception.
+Navigation, responsive search (`<search>` + `<details>`), expandable content, spoilers, image popovers (`<dialog class="modal" popover="auto">`), pagination, and back-to-top behavior (inline SVG with `currentColor`) use HTML and CSS rather than application JavaScript. Every page keeps a single `<h1>` (`header > a.title > h1`), while subpage headings (`DirectorySection`, detail/search headings) use `<h2>`. Telegram comments on post detail are the sole intentional browser-script exception. Its inline loader parses the document's active `color-scheme` tokens (including `only light`/`only dark`, falling back to `prefers-color-scheme: dark` when a theme follows the system) and passes `data-dark="1"` to the Telegram widget when a dark theme is active, so comments blend directly into both light and dark themes.
 
 External Telegram description and post HTML must pass through `sanitizeContentHtml` before `set:html`. `HEADER_INJECT` and `FOOTER_INJECT` are separate trusted-administrator raw HTML boundaries and must never receive untrusted content.
 

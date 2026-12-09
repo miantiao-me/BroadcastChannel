@@ -14,7 +14,10 @@
     background: var(--heading-color);
     color: var(--background-color);
     text-decoration: none;
-    transition: transform 150ms ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 150ms ease;
+    }
   }
 
   .skip-link:focus-visible {
@@ -72,6 +75,8 @@
     align-items: center;
     gap: 0.25rem;
     justify-self: end;
+    /* Offset the 0.5rem right padding inside the 2rem icon hit box so icons align with the search box edge. */
+    margin-inline-end: -0.5rem;
   }
 
   .social-links a {
@@ -80,12 +85,24 @@
     height: 2rem;
     align-items: center;
     justify-content: center;
+    border-radius: var(--radius-panel);
     color: var(--text-color);
     text-decoration: none;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
   }
 
   .social-links a:hover {
+    background: var(--code-background-color);
+    color: var(--link-color);
     text-decoration: none;
+  }
+
+  .social-links a:active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.95;
+    }
   }
 
   .social-links svg {
@@ -132,9 +149,21 @@
   .desktop-search,
   .mobile-search form {
     width: min(14rem, 100%);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--control-border, var(--border-color));
     border-radius: var(--radius-panel);
     background: var(--background-color);
+  }
+
+  .desktop-search form {
+    margin: 0;
+  }
+
+  /* Restore a visible focus ring on the search frame since .search-input clears its inner outline in @layer components. */
+  .desktop-search:has(.search-input:focus-visible),
+  .mobile-search form:has(.search-input:focus-visible) {
+    border-color: var(--link-color);
+    outline: 2px solid var(--link-color);
+    outline-offset: 2px;
   }
 
   .mobile-search {
@@ -164,13 +193,22 @@
     background: transparent;
     color: var(--text-color);
     font: inherit;
-    font-size: 0.8em;
+    font-size: 0.875rem;
+  }
+
+  .search-input:focus-visible {
+    outline: 0;
+  }
+
+  .search-input::placeholder {
+    color: var(--muted-color);
+    opacity: 1;
   }
 
   .search-submit {
     display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
@@ -179,5 +217,16 @@
     background: transparent;
     color: var(--muted-color);
     cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .search-submit:hover {
+    color: var(--heading-color);
+  }
+
+  .search-submit:active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.94;
+    }
   }
 }

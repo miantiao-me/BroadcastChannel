@@ -1,7 +1,7 @@
 @layer components {
   .site-footer {
     margin-top: 2rem;
-    padding: 24px 0;
+    padding: 24px 0 max(24px, calc(3rem + env(safe-area-inset-bottom, 0px)));
     color: var(--muted-color);
     font-size: 0.8em;
     text-align: center;
@@ -15,52 +15,87 @@
     position: fixed;
     z-index: 50;
     right: var(--back-to-top-offset);
-    bottom: var(--back-to-top-offset);
+    bottom: max(var(--back-to-top-offset), env(safe-area-inset-bottom, 0px));
     display: flex;
     width: 2rem;
     height: 2rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--control-border, var(--border-color));
     border-radius: 50%;
     background: var(--code-background-color);
-    opacity: 0.85;
+    color: var(--text-color);
+    opacity: 0.9;
     pointer-events: auto;
-    transition: transform 180ms ease;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 180ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
   }
 
   #back-to-top:hover {
-    transform: translateY(-0.2rem);
-  }
+    border-color: var(--heading-color);
+    color: var(--heading-color);
+    text-decoration: none;
 
-  #back-to-top img {
-    width: auto;
-    height: auto;
-    filter: var(--icon-secondary-filter);
-  }
-
-  @supports (animation-timeline: scroll()) {
-    #back-to-top {
-      opacity: 0;
-      visibility: hidden;
-      animation: back-to-top-reveal linear both;
-      animation-range: 0 100vh;
-      animation-timeline: scroll(root block);
-      pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-0.2rem);
     }
+  }
 
-    @keyframes back-to-top-reveal {
-      0%,
-      99% {
+  #back-to-top:active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.95;
+    }
+  }
+
+  #back-to-top svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      #back-to-top {
         opacity: 0;
         visibility: hidden;
+        animation: back-to-top-reveal linear both;
+        animation-range: 0px 100dvh;
         pointer-events: none;
       }
 
-      100% {
-        opacity: 0.85;
+      /* Keep animation-timeline in its own rule so CSS minifiers do not fold scroll() into the animation shorthand, which browsers reject. */
+      #back-to-top-wrapper > #back-to-top {
+        animation-timeline: scroll(root block);
+      }
+
+      /* Keep the control visible while keyboard-focused so scrolling up cannot drop focus. */
+      #back-to-top:focus-visible {
+        opacity: 0.95;
         visibility: visible;
         pointer-events: auto;
+      }
+
+      @keyframes back-to-top-reveal {
+        0%,
+        99% {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+        }
+
+        100% {
+          opacity: 0.9;
+          visibility: visible;
+          pointer-events: auto;
+        }
       }
     }
   }

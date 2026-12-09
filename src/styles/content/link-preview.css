@@ -14,7 +14,7 @@
       @apply block rounded-panel border-l-[3px] border-accent bg-surface p-1.5 pl-2.5;
 
       .link_preview_title {
-        @apply block text-[1em] font-bold leading-8;
+        @apply block text-[1em] font-bold leading-snug mb-1;
       }
 
       .link_preview_description {
@@ -31,10 +31,11 @@
       }
 
       .link_preview_site_name {
-        @apply absolute block rounded-panel bg-[rgba(0,0,0,0.66)] px-1 text-sm leading-normal text-white truncate;
-        bottom: var(--box-margin);
-        left: var(--box-margin);
-        max-width: calc(100% - 28px);
+        @apply absolute block rounded-panel bg-[rgba(0,0,0,0.72)] px-2 py-0.5 text-sm leading-normal text-white truncate;
+        /* Fixed offset avoids CSS max() breaking when a theme sets unitless `--box-margin: 0`. */
+        bottom: 0.625rem;
+        left: 0.625rem;
+        max-width: calc(100% - 1.25rem);
       }
 
       .link_preview_title,

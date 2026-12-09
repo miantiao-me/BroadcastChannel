@@ -9,7 +9,7 @@
     list-style: none;
   }
 
-  .post-entry {
+  .posts-feed > li:not(:last-child) .post-entry {
     margin-bottom: 2.75rem;
     padding-bottom: 2.75rem;
     border-bottom: 1px solid var(--border-color);
@@ -20,10 +20,6 @@
   .post-entry-author,
   .tg-message-meta {
     display: none;
-  }
-
-  .posts-feed > li:last-child .post-entry {
-    margin-bottom: 0;
   }
 
   .post-meta {
@@ -79,6 +75,7 @@
   }
 
   .post-comments iframe {
+    display: block;
     width: 100% !important;
     min-width: 0 !important;
   }
@@ -120,7 +117,6 @@
   }
 
   .reaction-count {
-    opacity: 0.8;
     font-variant-numeric: tabular-nums;
   }
 
@@ -156,43 +152,44 @@
 
   .pagination a {
     display: inline-flex;
-    width: 2rem;
-    height: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
     align-items: center;
     justify-content: center;
+    border-radius: var(--radius-panel);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
   }
 
   .pagination a:hover {
+    background: var(--code-background-color);
+    color: var(--heading-color);
     text-decoration: none;
   }
 
-  .pagination .newer {
-    margin-left: auto;
+  .pagination a:active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.95;
+    }
   }
 
-  .directory h1 {
+  .pagination .newer {
+    margin-inline-start: auto;
+  }
+
+  .directory :is(h1, h2) {
     margin-top: 0;
     font-size: 1.4em;
   }
 
   .directory-list {
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    align-items: start;
     margin: 1.25rem 0 0;
     padding: 0;
     list-style: none;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .post-comments {
-      border: 1px solid var(--border-color);
-      background: #fff;
-      color-scheme: light;
-    }
-
-    .post-comments iframe {
-      display: block;
-      background: #fff;
-      color-scheme: light;
-    }
   }
 }

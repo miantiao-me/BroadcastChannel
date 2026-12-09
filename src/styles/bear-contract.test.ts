@@ -96,7 +96,7 @@ describe('bear CSS contract', () => {
   })
 
   it('keeps Bear inline and highlighted code geometry', () => {
-    expect(compact(typography)).toContain(':not(pre) > code { padding: 2px; border-radius: 3px;')
+    expect(compact(typography)).toContain('code:not(pre code) { padding: 2px; border-radius: 3px;')
     expect(compact(syntax)).toContain('.highlight, .code { overflow-x: auto; margin-block: 1em; padding: 1px 15px; border-radius: 3px;')
     expect(compact(syntax)).toContain('.highlight pre, .code pre { margin: 0; padding: 0; }')
   })

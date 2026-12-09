@@ -2,7 +2,7 @@
   @media (max-width: 37.5rem) {
     .site-header {
       grid-template-columns: auto minmax(0, 1fr);
-      align-items: flex-start;
+      align-items: center;
     }
 
     .site-header > .title > h1 {
@@ -17,11 +17,17 @@
     .social-links {
       grid-column: 1 / -1;
       justify-self: start;
+      margin-inline-start: -0.5rem;
+      margin-inline-end: 0;
     }
 
     .site-navigation {
       align-items: flex-start;
       flex-wrap: wrap;
+    }
+
+    .site-navigation > ul {
+      min-height: 2.75rem;
     }
 
     .desktop-search {
@@ -63,13 +69,36 @@
 
     .mobile-search form {
       width: 100%;
+      min-height: 2.75rem;
       margin-top: 0.5rem;
     }
 
-    .mobile-search .search-input {
-      font-size: 16px;
+    .mobile-search .search-field {
+      min-height: calc(2.75rem - 2px);
     }
 
+    .mobile-search .search-input {
+      font-size: max(1rem, 1em);
+    }
+
+    .directory-list a {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 37.5rem), (pointer: coarse) {
+    .search-input {
+      font-size: max(1rem, 1em);
+    }
+
+    /* Keep 44px touch targets separated so extended hit areas do not overlap. */
+    .social-links {
+      gap: 0.75rem;
+    }
+
+    .social-links a,
     .site-navigation > ul a,
     .mobile-search summary,
     .search-submit,
@@ -79,13 +108,15 @@
       position: relative;
     }
 
+    .social-links a::after,
     .site-navigation > ul a::after,
     .mobile-search summary::after,
     .search-submit::after,
     #back-to-top::after,
     .pagination a::after,
     .post-tags a::after,
-    .directory-list a::after {
+    .directory-list a::after,
+    .content .tg-expandable__toggle::before {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -94,34 +125,62 @@
       content: '';
       transform: translate(-50%, -50%);
     }
-
-    .directory-list a {
-      display: inline-flex;
-      min-height: 2.75rem;
-      align-items: center;
-    }
   }
 }
 
 @layer utilities {
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms;
-      animation-iteration-count: 1;
-      scroll-behavior: auto;
-      transition-duration: 0.01ms;
-    }
-
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
       animation: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible,
+    .desktop-search:has(.search-input:focus-visible),
+    .mobile-search form:has(.search-input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    .desktop-search,
+    .mobile-search form,
+    #back-to-top,
+    .pagination a,
+    .reaction-paid,
+    .content .tg-expandable,
+    .content .modal__close,
+    .content .modal-img {
+      border: 1px solid CanvasText;
+    }
+
+    .site-navigation a[aria-current='page'] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.22em;
+    }
+
+    .content .tg-expandable__toggle::after {
+      border-left-color: CanvasText;
+    }
+
+    .content .spoiler-button tg-spoiler {
+      border: 1px dashed CanvasText;
+      background: Canvas;
+      color: Canvas;
+    }
+
+    .content .spoiler-button input:checked + tg-spoiler {
+      border-style: solid;
+      color: CanvasText;
     }
   }
 

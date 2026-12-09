@@ -2,6 +2,12 @@
   .content {
     @apply break-words;
 
+    p,
+    blockquote,
+    li {
+      text-wrap: pretty;
+    }
+
     p {
       margin: 1em 0;
     }
@@ -50,7 +56,8 @@
     }
 
     h6 {
-      @apply text-[10px] font-bold;
+      font-size: 0.75rem;
+      font-weight: 700;
       margin-top: 1.5em;
       margin-bottom: 2.33em;
     }
@@ -64,15 +71,23 @@
       @apply scroll-mt-4;
     }
 
-    ul:first-child,
-    ol:first-child,
-    p:first-child,
-    h1:first-child,
-    h2:first-child,
-    h3:first-child,
-    h4:first-child,
-    h5:first-child,
-    h6:first-child {
+    > :is(
+        ul,
+        ol,
+        p,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        pre,
+        .highlight,
+        .code,
+        blockquote,
+        .tgme_widget_message_reply
+      ):first-child,
+    > .tgme_widget_message_reply:first-child > blockquote {
       @apply mt-0;
     }
 
@@ -88,13 +103,9 @@
       @apply mb-0;
     }
 
-    li {
-      line-break: anywhere;
-    }
-
     a:link,
     a:visited {
-      line-break: anywhere;
+      overflow-wrap: anywhere;
     }
 
     pre {
@@ -110,10 +121,11 @@
     }
 
     code {
-      line-break: anywhere;
+      overflow-wrap: anywhere;
     }
 
-    :not(pre) > code {
+    /* Telegram text is not wrapped in <p>, so inline code is often a direct child of .content. */
+    code:not(pre code) {
       padding: 2px;
       border-radius: 3px;
       background-color: var(--code-background-color);
@@ -122,8 +134,7 @@
     }
 
     figure {
-      margin-inline-start: 0;
-      margin-inline-end: var(--box-margin);
+      margin-inline: 0;
     }
 
     figcaption {
@@ -135,6 +146,12 @@
       max-width: calc(100% - 1px);
     }
 
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      margin-block: 1em;
+    }
+
     table {
       @apply table-auto w-full border-collapse p-0;
     }
@@ -144,12 +161,13 @@
     }
 
     table tr th {
-      @apply m-0 border border-line px-3 py-1.5 text-left font-bold;
+      @apply m-0 border border-line px-3 py-1.5 text-start font-bold;
+      text-wrap: balance;
     }
 
     table tr td {
       @apply m-0 border border-line px-3 py-1.5;
-      line-break: anywhere;
+      overflow-wrap: break-word;
     }
 
     table tr th :first-child,
@@ -163,11 +181,13 @@
     }
 
     blockquote {
-      border-left: 1px solid var(--blockquote-color);
+      border-inline-start: 1px solid var(--muted-color);
       margin: 16px 0;
-      padding-left: 1rem;
+      padding-inline-start: 1rem;
       color: var(--blockquote-color);
       font-style: italic;
+      /* Keep Bear's italic for Latin faces without slanting CJK glyphs that have no italic. */
+      font-synthesis-style: none;
     }
   }
 }

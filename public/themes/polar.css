@@ -2,8 +2,10 @@
 :root {
   --width: 760px;
   --body-padding-inline: 1.25rem;
-  --font-main: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-secondary: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-main:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-secondary: var(--font-main);
   --font-scale: 1rem;
   --background-color: #fff;
   --heading-color: #000;
@@ -16,7 +18,7 @@
   --blockquote-color: rgb(0 0 0 / 78%);
   --accent-color: #000;
   --border-color: rgb(0 0 0 / 10%);
-  --control-border: rgb(0 0 0 / 18%);
+  --control-border: rgb(0 0 0 / 45%);
   --focus-color: #000;
   --link-hover-color: #000;
   --muted-color: rgb(0 0 0 / 60%);
@@ -31,7 +33,7 @@
   --radius-panel: 4px;
   --radius-chip: 2px;
   --radius-media: 6px;
-  --box-margin: 0px;
+  --box-margin: 0.75rem;
   --back-to-top-offset: max(1rem, env(safe-area-inset-right));
   --icon-hover-filter: grayscale(1) opacity(0.8);
   --icon-secondary-filter: grayscale(1) opacity(0.5);
@@ -39,7 +41,6 @@
 
 html {
   color-scheme: light;
-  overflow-x: clip;
   background: var(--background-color);
 }
 
@@ -140,6 +141,7 @@ hr {
 
 .social-links {
   gap: 0.25rem;
+  margin-inline-end: -0.625rem;
 }
 
 .social-links a,
@@ -188,16 +190,23 @@ hr {
   text-underline-offset: 0.22em;
 }
 
+.desktop-search {
+  width: min(14rem, 100%);
+}
+
+.mobile-search form {
+  width: 100%;
+}
+
 .desktop-search,
 .mobile-search form {
-  width: min(14rem, 100%);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-panel);
   background: var(--surface-color);
 }
 
-.desktop-search:focus-within,
-.mobile-search form:focus-within {
+.desktop-search:has(.search-input:focus-visible),
+.mobile-search form:has(.search-input:focus-visible) {
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -284,17 +293,14 @@ hr {
 
 .post-content {
   padding-top: 1.25rem;
+  /* 17px keeps the 760px column near 45 CJK characters per line. */
+  font-size: 1.0625rem;
 }
 
 .post-reactions,
 .post-tags,
 .post-comments {
   padding-top: 1rem;
-}
-
-.post-comments {
-  border: 0;
-  background: transparent;
 }
 
 .post-reactions > ul {
@@ -352,7 +358,7 @@ hr {
     border-color 120ms ease;
 }
 
-.directory h1 {
+.directory :is(h1, h2) {
   margin: 0;
   font-size: 1.3rem;
 }
@@ -375,7 +381,7 @@ hr {
   min-height: 2.75rem;
   align-items: center;
   border-bottom: 0;
-  color: var(--muted-color);
+  color: var(--text-color);
   overflow-wrap: anywhere;
   text-decoration: none;
   transition: color 120ms ease;
@@ -383,11 +389,11 @@ hr {
 
 .site-footer {
   margin-top: 2rem;
-  padding: 1.5rem 0 0;
+  padding: 1.5rem 0 max(1.5rem, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-color);
   color: var(--muted-color);
   font-size: 0.8125rem;
-  text-align: left;
+  text-align: start;
 }
 
 .site-footer a:link,
@@ -400,37 +406,12 @@ hr {
   border: 1px solid var(--control-border);
   border-radius: var(--radius-panel);
   background: var(--surface-color);
-}
-
-#back-to-top img {
-  filter: var(--icon-secondary-filter);
-}
-
-.content {
-  line-height: 1.65;
-}
-
-.content p,
-.content ul,
-.content ol {
-  margin-block: 1em;
+  color: var(--muted-color);
 }
 
 .content ul,
 .content ol {
   padding-left: 1.5rem;
-}
-
-.content h1,
-.content h2,
-.content h3,
-.content h4,
-.content h5,
-.content h6 {
-  color: var(--heading-color);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
 }
 
 .content h1,
@@ -448,16 +429,15 @@ hr {
   font-size: 1rem;
 }
 
-.content a:link,
-.content a:visited {
+.content a:not([class]):link,
+.content a:not([class]):visited {
   text-decoration-line: underline;
 }
 
 .content blockquote {
-  margin: 1.25rem 0;
   padding: 0.25rem 0 0.25rem 1rem;
   border: 0;
-  border-left: 3px solid var(--heading-color);
+  border-left: 2px solid var(--heading-color);
   border-radius: 0;
   background: transparent;
   color: var(--blockquote-color);
@@ -469,21 +449,17 @@ hr {
 .code {
   max-width: 100%;
   overflow-x: auto;
+  border-radius: var(--radius-panel);
+  line-height: 1.6;
   white-space: pre;
   overflow-wrap: normal;
 }
 
-.content :not(pre) > code {
+.content code:not(pre code) {
   padding: 0.15em 0.3em;
   border-radius: var(--radius-chip);
   background: var(--code-background-color);
   color: var(--code-color);
-}
-
-.content table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
 }
 
 .content table th,
@@ -506,7 +482,6 @@ hr {
   background: transparent;
 }
 
-.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img),
 .content video:not(.sticker) {
   width: 100%;
   height: auto;
@@ -519,18 +494,16 @@ hr {
 }
 
 .content .tg-expandable,
-.content .tgme_widget_message_link_preview:has(.link_preview_site_name) {
-  border-left-color: var(--heading-color);
+.content .tgme_widget_message_link_preview:has(.link_preview_site_name):not(:has(.link_preview_image)) {
+  border-left: 2px solid var(--heading-color);
   background: var(--surface-color);
 }
 
 .content .tgme_widget_message_link_preview:has(.link_preview_image) {
   overflow: hidden;
+  border-left: 0;
   border-radius: var(--radius-media);
-}
-
-.content .tg-expandable__toggle::after {
-  filter: none;
+  background: transparent;
 }
 
 .content .spoiler-button tg-spoiler {
@@ -542,10 +515,6 @@ hr {
 .content .spoiler-button input:checked + tg-spoiler {
   background: unset;
   color: unset;
-}
-
-.content .image-list-container {
-  column-gap: 0.75rem;
 }
 
 .content .image-preview-button {
@@ -589,19 +558,29 @@ hr {
   }
 
   .social-links a,
-  .site-navigation a,
   .mobile-search summary,
   .search-submit {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
 
+  /* Width follows the label so the gap stays even. */
+  .site-navigation a {
+    min-height: 2.75rem;
+  }
+
+  /* Pull the 44px icon buttons back so the first glyph lines up with the text edge. */
+  .social-links {
+    margin-inline-start: -0.875rem;
+    margin-inline-end: 0;
+  }
+
   .search-input {
-    font-size: 16px;
+    font-size: max(1rem, 1em);
   }
 
   .mobile-search summary {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-panel);
     background: var(--surface-color);
   }
@@ -623,14 +602,22 @@ hr {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
 
-  .directory-list a {
+@media (pointer: coarse) {
+  .social-links a,
+  .mobile-search summary,
+  .search-submit {
+    min-width: 2.75rem;
     min-height: 2.75rem;
   }
 
-  .content ul,
-  .content ol {
-    padding-left: 1.5rem;
+  .site-navigation a {
+    min-height: 2.75rem;
+  }
+
+  .search-input {
+    font-size: max(1rem, 1em);
   }
 }
 
@@ -676,6 +663,7 @@ hr {
 
   #back-to-top:hover {
     background: rgb(0 0 0 / 5%);
+    color: var(--heading-color);
   }
 
   .content .modal__close:hover {
@@ -684,20 +672,10 @@ hr {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after,
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
   }
 }
 

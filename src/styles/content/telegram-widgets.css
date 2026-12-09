@@ -18,31 +18,108 @@
     }
 
     li > input[type='checkbox']:disabled {
-      @apply hidden;
+      @apply sr-only;
     }
 
     li:has(> input[type='checkbox']:disabled) {
-      @apply ml-0 list-none;
+      @apply relative ml-0 list-none;
     }
 
-    li:has(> input[type='checkbox']:not(:checked):disabled)::before {
-      @apply mt-0.5 inline-block h-4 w-5 bg-[length:1em_1em] bg-no-repeat align-text-top [filter:var(--icon-hover-filter)];
-      background-image: url('../../assets/circle.svg');
+    li:has(> input[type='checkbox']:disabled)::before {
+      @apply mt-0.5 inline-block h-4 w-5 align-text-top;
+      /* A mask keeps the icon in the text color, and forced-color-adjust keeps it visible in Forced Colors Mode. */
+      background-color: currentColor;
+      mask: url('../../assets/circle.svg') no-repeat 0 0 / 1em 1em;
+      opacity: 0.6;
+      pointer-events: none;
+      forced-color-adjust: none;
       content: '';
     }
 
     li:has(> input[type='checkbox']:checked:disabled)::before {
-      @apply mt-px inline-block h-4 w-5 bg-[length:1em_1em] bg-no-repeat align-text-top;
-      background-image: url('../../assets/checkmark.circle.fill.svg');
-      content: '';
-      pointer-events: all;
+      mask-image: url('../../assets/checkmark.circle.fill.svg');
+      opacity: 1;
+    }
+
+    .tgme_widget_message_reply {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .tgme_widget_message_document_wrap {
+      display: block;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-panel);
+      color: inherit;
+      text-decoration: none;
+
+      .tgme_widget_message_document_title {
+        color: var(--heading-color);
+        font-weight: 600;
+      }
+
+      .tgme_widget_message_document_extra {
+        margin-top: 0.125rem;
+        color: var(--muted-color);
+        font-size: 0.8125em;
+      }
+
+      &:hover .tgme_widget_message_document_title {
+        text-decoration: underline;
+      }
+    }
+
+    .tgme_widget_message_poll {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-panel);
+    }
+
+    .tgme_widget_message_poll_question {
+      color: var(--heading-color);
+      font-weight: 600;
+    }
+
+    .tgme_widget_message_poll_type,
+    .tgme_widget_message_poll_total {
+      margin-top: 0.15rem;
+      color: var(--muted-color);
+      font-size: 0.8125em;
     }
 
     .tgme_widget_message_poll_options {
-      @apply block;
+      display: grid;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+      color: var(--text-color);
+      text-decoration: none;
+
+      .tgme_widget_message_poll_option {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        padding: 0.35rem 0.55rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-chip);
+      }
 
       .tgme_widget_message_poll_option_percent {
-        @apply float-left mr-2;
+        min-width: 3.5ch;
+        color: var(--muted-color);
+        font-size: 0.875em;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+
+      .tgme_widget_message_poll_option_value {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .tgme_widget_message_poll_option_text {
+        color: var(--text-color);
       }
     }
   }

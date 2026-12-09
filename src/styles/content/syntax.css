@@ -17,13 +17,30 @@
 
   .content pre.code {
     margin-block: 1em;
-    padding: 1px 15px;
+    padding: 1em 15px;
   }
 
-  .content pre[class*='language-'],
-  .content code[class*='language-'] {
+  .content > pre.code:first-child {
+    margin-top: 0;
+  }
+
+  .content pre[class*='language-'] {
     background: var(--code-background-color);
     color: var(--code-color);
+    text-shadow: none;
+  }
+
+  /* The pre already paints the code surface; nested backgrounds stack into stripes on translucent themes. */
+  .content pre code,
+  .content pre .token,
+  .content pre .language-css .token.string,
+  .content pre .style .token.string {
+    background: none;
+  }
+
+  .content code[class*='language-'] {
+    color: var(--code-color);
+    font-family: inherit;
     text-shadow: none;
   }
 

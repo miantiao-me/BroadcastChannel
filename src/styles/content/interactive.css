@@ -4,7 +4,7 @@
       @apply relative rounded-panel border-l-[3px] border-accent bg-surface p-1.5 pl-2.5 pr-[30px];
       margin: 16px 0;
       min-height: 3.6em;
-      font-size: 0.8em;
+      font-size: 0.9em;
     }
 
     .tg-expandable__checkbox {
@@ -38,13 +38,17 @@
 
     @supports selector(:has(*)) {
       .tg-expandable__toggle {
-        @apply absolute bottom-1.5 right-1.5 z-2 block size-[22px] cursor-pointer select-none rounded-full;
+        @apply absolute bottom-1.5 right-1.5 z-2 block size-6 cursor-pointer select-none rounded-full;
       }
 
       .tg-expandable__toggle::after {
-        @apply absolute left-1/2 top-1/2 block h-0 w-0 border-y-[6px] border-l-[6px] border-y-transparent border-l-muted transition-transform duration-200 [filter:var(--icon-secondary-filter)];
+        @apply absolute left-1/2 top-1/2 block h-0 w-0 border-y-[6px] border-l-[6px] border-y-transparent border-l-muted;
         content: '';
         transform: translate(-50%, -50%);
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition: transform 200ms ease;
+        }
       }
 
       .tg-expandable:has(.tg-expandable__checkbox:checked) .tg-expandable__toggle::after {
@@ -108,11 +112,51 @@
     }
 
     .modal {
-      @apply fixed inset-0 z-[1000] hidden box-border h-dvh w-screen overflow-hidden overscroll-contain border-0 bg-black/80 p-5 backdrop-blur-[20px];
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      box-sizing: border-box;
+      width: 100dvw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 1.25rem;
+      border: 0;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      color-scheme: dark;
+      background: rgb(0 0 0 / 80%);
+      color: #fff;
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      transition-property: opacity, display, overlay;
+      transition-duration: 200ms;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal {
+        transition-duration: 100ms;
+      }
+    }
+
+    .modal::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: transparent;
     }
 
     .modal:popover-open {
-      @apply grid place-items-center;
+      display: grid;
+      place-items: center;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
     }
 
     .modal__backdrop {
@@ -121,18 +165,45 @@
 
     .modal__surface {
       @apply relative z-10 m-0 flex w-auto items-center justify-center overflow-hidden box-border px-6 pb-6 pt-12;
-      max-width: calc(100vw - 40px);
-      max-height: calc(100dvh - 40px);
+      max-width: calc(100dvw - 2.5rem);
+      max-height: calc(100dvh - 2.5rem);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(0.96);
+        transition: transform 200ms ease-out;
+      }
+    }
+
+    .modal:popover-open .modal__surface {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1);
+
+        @starting-style {
+          transform: scale(0.96);
+        }
+      }
     }
 
     .modal__close {
       @apply absolute z-20 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[rgba(0,0,0,0.72)] text-2xl leading-none text-white shadow-soft;
-      top: max(16px, env(safe-area-inset-top));
-      right: max(16px, env(safe-area-inset-right));
+      top: max(16px, env(safe-area-inset-top, 0px));
+      right: max(16px, env(safe-area-inset-right, 0px));
+      transition: background-color 150ms ease;
     }
 
     .modal__close:hover {
       @apply bg-[rgba(0,0,0,0.86)];
+    }
+
+    .modal__close:active {
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 0.94;
+      }
+    }
+
+    .modal__close:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
 
     .modal-img {

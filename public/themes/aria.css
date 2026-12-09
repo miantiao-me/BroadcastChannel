@@ -1,9 +1,11 @@
 /* Aria-inspired neutral override for BroadcastChannel Base. */
 :root {
-  --width: 820px;
+  --width: 760px;
   --body-padding-inline: 1.5rem;
-  --font-main: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-secondary: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-main:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-secondary: var(--font-main);
   --background-color: #fff;
   --heading-color: #171717;
   --text-color: #525252;
@@ -33,7 +35,7 @@
   --radius-panel: 8px;
   --radius-chip: 4px;
   --radius-media: 20px;
-  --box-margin: 0px;
+  --box-margin: 0.75rem;
   --back-to-top-offset: max(1rem, env(safe-area-inset-right));
 }
 
@@ -41,15 +43,15 @@
   :root {
     --background-color: #0a0a0a;
     --heading-color: #f5f5f5;
-    --text-color: #a3a3a3;
+    --text-color: #d4d4d4;
     --link-color: #f5f5f5;
     --visited-color: #cdb9d5;
     --code-background-color: #171717;
     --code-color: #f5f5f5;
-    --blockquote-color: #a3a3a3;
+    --blockquote-color: #d4d4d4;
     --accent-color: #f5f5f5;
     --border-color: #404040;
-    --control-border: #525252;
+    --control-border: #6b6b6b;
     --focus-color: #8ec5ff;
     --link-hover-color: #fff;
     --muted-color: #a3a3a3;
@@ -64,29 +66,24 @@
     --reaction-paid-border-color: #ad8d24;
     --reaction-paid-background-color: #2a2412;
   }
-
-  #back-to-top img {
-    filter: invert(1);
-  }
 }
 
 html {
+  position: relative;
+  isolation: isolate;
   color-scheme: light dark;
-  overflow-x: clip;
   background: var(--background-color);
 }
 
 body {
-  position: relative;
-  isolation: isolate;
   padding: 0 var(--body-padding-inline) 1.5rem;
   background: transparent;
   line-height: 1.7;
 }
 
-/* Dashed square-line grid inspired by upstream Aria SquareLines. */
-body::before {
-  position: fixed;
+/* Dashed square-line grid inspired by upstream Aria SquareLines: a full-width header wash painted on html so no overflow-x clipping is needed. */
+html::before {
+  position: absolute;
   z-index: -1;
   inset: 0 0 auto;
   height: 21rem;
@@ -105,15 +102,6 @@ body::before {
   color: var(--background-color);
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  letter-spacing: -0.025em;
-}
-
 a {
   text-underline-offset: 0.2em;
 }
@@ -126,7 +114,10 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-summary:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
@@ -160,14 +151,14 @@ hr {
 .channel-avatar {
   width: 3.25rem;
   height: 3.25rem;
-  border: 1px dashed var(--border-color);
+  border: 1px solid var(--control-border);
   background: var(--surface-color);
 }
 
 .site-header > .title > h1 {
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
   font-weight: 720;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 
 .site-header > .title:hover h1 {
@@ -177,6 +168,7 @@ hr {
 
 .social-links {
   gap: 0.2rem;
+  margin-inline-end: -0.625rem;
 }
 
 .social-links a {
@@ -185,7 +177,10 @@ hr {
   border: 1px dashed transparent;
   border-radius: var(--radius-chip);
   color: var(--muted-color);
-  transition: 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .social-links a:visited {
@@ -197,14 +192,6 @@ hr {
   background: var(--surface-color);
   color: var(--heading-color);
   text-decoration: none;
-}
-
-.channel-description {
-  margin-top: 0.25rem;
-  padding: 0.8rem 1rem;
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-panel);
-  background: var(--surface-color);
 }
 
 .site-navigation {
@@ -235,20 +222,25 @@ hr {
 .site-navigation a[aria-current='page'] {
   color: var(--heading-color);
   text-decoration: underline dashed 2px;
+  text-underline-offset: 0.35em;
+  text-decoration-skip-ink: auto;
+}
+
+.desktop-search {
+  width: min(15rem, 100%);
 }
 
 .desktop-search,
 .mobile-search form {
-  width: min(15rem, 100%);
   min-height: 2.75rem;
   overflow: hidden;
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--control-border);
   border-radius: var(--radius-panel);
   background: var(--surface-color);
 }
 
-.desktop-search:focus-within,
-.mobile-search form:focus-within {
+.desktop-search:has(.search-input:focus-visible),
+.mobile-search form:has(.search-input:focus-visible) {
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -302,27 +294,9 @@ hr {
 }
 
 .post-entry {
-  position: relative;
-  margin: 0 0 3.5rem;
-  padding: 0 0 3.5rem;
-  border: 0;
-  border-bottom: 1px dashed var(--border-color);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  transform: none;
-}
-
-.posts-feed > li:not(:last-child) .post-entry::after {
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--control-border);
-  background: var(--background-color);
-  content: '';
-  transform: rotate(45deg);
+  margin-bottom: 3.5rem;
+  padding-bottom: 3.5rem;
+  border-bottom-style: dashed;
 }
 
 .posts-feed > li:last-child .post-entry {
@@ -333,10 +307,8 @@ hr {
 .post-meta {
   min-height: 1.75rem;
   color: var(--muted-color);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
 }
 
 .post-meta a:link,
@@ -361,7 +333,13 @@ hr {
 }
 
 .post-comments {
-  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.post-comments iframe {
+  border-radius: var(--radius-panel);
 }
 
 .post-reactions > ul {
@@ -391,23 +369,20 @@ hr {
   gap: 0.45rem 0.75rem;
 }
 
-.post-tags a,
-.directory-list a {
-  border-bottom: 1px dashed var(--control-border);
+.post-tags a {
   color: var(--muted-color);
-  text-decoration: none;
+  text-decoration: underline dashed var(--control-border) 1px;
+  text-underline-offset: 0.25em;
 }
 
-.post-tags a:visited,
-.directory-list a:visited {
+.post-tags a:visited {
   color: var(--visited-color);
 }
 
-.post-tags a:hover,
-.directory-list a:hover {
-  border-bottom-style: solid;
+.post-tags a:hover {
   color: var(--heading-color);
-  text-decoration: none;
+  text-decoration-color: currentcolor;
+  text-decoration-style: solid;
 }
 
 .pagination {
@@ -421,7 +396,7 @@ hr {
 #back-to-top {
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--control-border);
   border-radius: var(--radius-panel);
   background: var(--surface-color);
 }
@@ -438,10 +413,10 @@ hr {
   text-decoration: none;
 }
 
-.directory h1 {
+.directory :is(h1, h2) {
   margin: 0;
-  font-size: clamp(1.6rem, 5vw, 2.25rem);
-  letter-spacing: -0.045em;
+  font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.25rem);
+  letter-spacing: -0.02em;
 }
 
 .directory-list {
@@ -449,7 +424,6 @@ hr {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 2rem;
   margin-top: 2rem;
-  border-top: 1px dashed var(--border-color);
 }
 
 .directory-list li {
@@ -457,21 +431,36 @@ hr {
   border-bottom: 1px dashed var(--border-color);
 }
 
+.directory-list li:nth-child(-n + 2) {
+  border-top: 1px dashed var(--border-color);
+}
+
 .directory-list a {
   display: flex;
   min-height: 3rem;
   align-items: center;
-  border-bottom: 0;
+  color: var(--muted-color);
   overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.directory-list a:visited {
+  color: var(--visited-color);
+}
+
+.directory-list a:hover {
+  color: var(--heading-color);
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 0.25em;
 }
 
 .site-footer {
   margin-top: 3.5rem;
-  padding: 1.25rem 0 0;
+  padding: 1.25rem 0 max(1.25rem, env(safe-area-inset-bottom, 0px));
   border-top: 1px dashed var(--border-color);
   color: var(--muted-color);
-  font-size: 0.78rem;
-  text-align: left;
+  font-size: 0.8125rem;
+  text-align: start;
 }
 
 .site-footer a:link,
@@ -494,14 +483,21 @@ hr {
   line-height: 1.75;
 }
 
+/* 760px at 17px keeps Chinese lines near 45 characters; phones keep 16px. */
+@media (width > 37.5rem) {
+  .content {
+    font-size: 1.0625rem;
+  }
+}
+
 .content p,
 .content ul,
 .content ol {
   margin-block: 1.1em;
 }
 
-.content a:link,
-.content a:visited {
+.content a:not([class]):link,
+.content a:not([class]):visited {
   text-decoration-line: underline;
 }
 
@@ -509,7 +505,8 @@ hr {
 .content .tg-expandable {
   border: 1px dashed var(--border-color);
   border-left: 3px solid var(--heading-color);
-  border-radius: var(--radius-panel);
+  /* Square left corners avoid curved hooks where the 3px solid rail meets 1px dashed edges. */
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
   background: var(--surface-color);
 }
 
@@ -520,7 +517,6 @@ hr {
 }
 
 .content blockquote {
-  margin: 1.25rem 0;
   padding: 0.75rem 1rem;
   font-style: normal;
 }
@@ -530,6 +526,7 @@ hr {
 .code {
   max-width: 100%;
   overflow-x: auto;
+  padding: 1rem;
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-panel);
   white-space: pre;
@@ -537,15 +534,8 @@ hr {
 }
 
 .content pre {
-  padding: 1rem;
   font-size: 0.875rem;
   line-height: 1.65;
-}
-
-.highlight,
-.code {
-  margin-block: 1em;
-  padding: 1rem;
 }
 
 .highlight pre,
@@ -557,20 +547,9 @@ hr {
   background: transparent;
 }
 
-.content pre code {
-  line-break: auto;
-}
-
-.content :not(pre) > code {
+.content code:not(pre code) {
   padding: 0.125rem 0.25rem;
-  border: 1px dashed var(--border-color);
   border-radius: var(--radius-chip);
-}
-
-.content table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
 }
 
 .content th {
@@ -582,22 +561,22 @@ hr {
   border-color: var(--border-color);
 }
 
-.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img),
+.content :where(img:not(.tg-emoji, .sticker, .link_preview_image, .modal-img)),
 .content > iframe,
 .content video:not(.sticker) {
-  max-width: 100%;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-media);
   background: var(--surface-color);
 }
 
-.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img),
+.content :where(img:not(.tg-emoji, .sticker, .link_preview_image, .modal-img)),
 .content video:not(.sticker) {
   height: auto;
 }
 
-.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img) {
-  width: 100%;
+.content .image-list-container img,
+.content .image-list-container .image-preview-button {
+  border-radius: 10px;
 }
 
 .content figcaption,
@@ -608,7 +587,6 @@ hr {
 
 .content .tg-expandable {
   padding: 0.75rem 2.75rem 0.75rem 0.9rem;
-  font-size: 0.86rem;
 }
 
 .content .tg-expandable__toggle {
@@ -622,15 +600,10 @@ hr {
 
 .content .tg-expandable__toggle::after {
   border-left-color: var(--heading-color);
-  filter: none;
 }
 
 .content .spoiler-button tg-spoiler {
   border-radius: 2px;
-}
-
-.content .image-list-container {
-  column-gap: 0.75rem;
 }
 
 .content .image-preview-button {
@@ -644,12 +617,15 @@ hr {
 
 .content .tgme_widget_message_link_preview:has(.link_preview_image) {
   overflow: hidden;
-  border: 1px dashed var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-media);
   background: var(--surface-color);
 }
 
 .content .tgme_widget_message_link_preview .link_preview_site_name {
+  bottom: 1rem;
+  left: 1rem;
+  max-width: calc(100% - 2rem);
   border-radius: var(--radius-chip);
 }
 
@@ -679,10 +655,11 @@ hr {
 @media (max-width: 37.5rem) {
   :root {
     --body-padding-inline: 1rem;
-    --grid-size: 2.25rem;
+    --grid-size: 2.75rem;
+    --radius-media: 12px;
   }
 
-  body::before {
+  html::before {
     height: 18rem;
   }
 
@@ -700,8 +677,12 @@ hr {
     font-size: 1.15rem;
   }
 
+  .social-links {
+    margin-inline-start: -0.75rem;
+    margin-inline-end: 0;
+  }
+
   .social-links a,
-  .site-navigation a,
   .mobile-search summary,
   .search-submit {
     min-width: 2.75rem;
@@ -709,7 +690,7 @@ hr {
   }
 
   .search-input {
-    font-size: 1rem;
+    font-size: max(1rem, 1em);
   }
 
   .site-navigation {
@@ -726,7 +707,7 @@ hr {
   }
 
   .mobile-search summary {
-    border: 1px dashed var(--border-color);
+    border: 1px dashed var(--control-border);
     border-radius: var(--radius-panel);
     background: var(--surface-color);
   }
@@ -749,6 +730,16 @@ hr {
   .directory-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+
+  .directory-list li:nth-child(2) {
+    border-top: 0;
+  }
+
+  .content .tgme_widget_message_link_preview .link_preview_site_name {
+    bottom: 0.75rem;
+    left: 0.75rem;
+    max-width: calc(100% - 1.5rem);
   }
 
   .directory-list a {
@@ -777,9 +768,22 @@ hr {
   }
 
   .content .modal__surface {
-    max-width: calc(100vw - 1.5rem);
+    max-width: calc(100dvw - 1.5rem);
     max-height: calc(100dvh - 1.5rem);
     padding: 3.5rem 0.5rem 0.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .social-links a,
+  .mobile-search summary,
+  .search-submit {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .search-input {
+    font-size: max(1rem, 1em);
   }
 }
 
@@ -798,34 +802,10 @@ hr {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .social-links a,
-  #back-to-top {
-    transition: none;
-  }
-
-  #back-to-top:hover {
-    transform: none;
-  }
-
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .post-comments {
-    border: 1px solid var(--control-border);
-    background: #fff;
-    color-scheme: light;
-  }
-
-  .post-comments iframe {
-    display: block;
-    background: #fff;
-    color-scheme: light;
+    animation: none !important;
   }
 }
 
@@ -855,7 +835,7 @@ hr {
     background: #fff;
   }
 
-  body::before,
+  html::before,
   .site-navigation,
   .social-links,
   .post-reactions,
@@ -880,10 +860,6 @@ hr {
     padding-bottom: 1.5rem;
     border-bottom: 1px solid #777;
     break-inside: auto;
-  }
-
-  .posts-feed > li:not(:last-child) .post-entry::after {
-    display: none;
   }
 
   a:link,
