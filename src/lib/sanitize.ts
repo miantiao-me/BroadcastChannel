@@ -23,7 +23,7 @@ const contentSanitizeOptions = {
     'audio': ['src', 'controls', 'preload', 'loading'],
     'button': ['type', 'class', 'popovertarget', 'popovertargetaction', 'aria-label'],
     'img': ['src', 'srcset', 'alt', 'title', 'width', 'height', 'loading', 'fetchpriority', 'class'],
-    'input': ['type', 'id', 'class', 'aria-label', 'aria-controls'],
+    'input': ['type', 'id', 'name', 'checked', 'autofocus', 'class', 'aria-label', 'aria-controls'],
     'label': ['for', 'class'],
     'source': ['src', 'srcset', 'type'],
     'th': ['scope'],

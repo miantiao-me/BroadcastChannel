@@ -158,6 +158,8 @@
     .reaction-paid,
     .content .tg-expandable,
     .content .modal__close,
+    .content .modal__nav,
+    .content .modal__counter,
     .content .modal-img {
       border: 1px solid CanvasText;
     }

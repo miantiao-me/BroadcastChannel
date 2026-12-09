@@ -228,4 +228,56 @@ describe('extractPost', () => {
     expect(later.find('audio').attr('preload')).toBe('none')
     expect(later.find('audio').attr('loading')).toBe('lazy')
   })
+
+  it('wires 0-JS prev/next radio slides for multi-image popovers and omits them for single images', async () => {
+    const multiHtml = `
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="ExampleChannel/100">
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/1.jpg')"><i style="padding-top:75%"></i></a>
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/2.jpg')"><i style="padding-top:75%"></i></a>
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/3.jpg')"><i style="padding-top:75%"></i></a>
+          <div class="tgme_widget_message_text js-message_text">Gallery</div>
+        </div>
+      </div>
+    `
+    const $multi = load(multiHtml)
+    const multiPost = await extractPost($multi, $multi('.tgme_widget_message_wrap').get(0) ?? null, {
+      channel: 'ExampleChannel',
+      telegramHost: 'telegram.me',
+      staticProxy: '/static/',
+      reactionsEnabled: false,
+    })
+    const multi = normalizedContent(multiPost)
+    const secondModal = multi.find('dialog#modal-100-1')
+
+    expect(secondModal.find('.modal__slide')).toHaveLength(3)
+    expect(secondModal.find('input.modal__radio[checked]').attr('id')).toBe('modal-100-1-slide-1')
+    expect(secondModal.find('input.modal__radio[autofocus]').attr('id')).toBe('modal-100-1-slide-1')
+    expect(secondModal.find('.modal__slide').eq(0).find('.modal__nav--prev').attr('for')).toBe('modal-100-1-slide-2')
+    expect(secondModal.find('.modal__slide').eq(0).find('.modal__nav--next').attr('for')).toBe('modal-100-1-slide-1')
+    expect(secondModal.find('.modal__slide').eq(2).find('.modal__nav--next').attr('for')).toBe('modal-100-1-slide-0')
+    expect(secondModal.find('.modal__counter').eq(1).text()).toBe('2 / 3')
+
+    const singleHtml = `
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="ExampleChannel/101">
+          <a class="tgme_widget_message_photo_wrap" style="width:800px;background-image:url('https://cdn-telegram.org/only.jpg')"><i style="padding-top:75%"></i></a>
+          <div class="tgme_widget_message_text js-message_text">Single</div>
+        </div>
+      </div>
+    `
+    const $single = load(singleHtml)
+    const singlePost = await extractPost($single, $single('.tgme_widget_message_wrap').get(0) ?? null, {
+      channel: 'ExampleChannel',
+      telegramHost: 'telegram.me',
+      staticProxy: '/static/',
+      reactionsEnabled: false,
+    })
+    const single = normalizedContent(singlePost)
+
+    expect(single.find('dialog.modal')).toHaveLength(1)
+    expect(single.find('.modal__radio')).toHaveLength(0)
+    expect(single.find('.modal__nav')).toHaveLength(0)
+    expect(single.find('.modal__counter')).toHaveLength(0)
+  })
 })

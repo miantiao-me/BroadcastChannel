@@ -53,6 +53,28 @@ describe('sanitizeContentHtml', () => {
     expect(result).toContain('<img src="lead.jpg" alt="Lead" fetchpriority="high" />')
     expect(result).toContain('<video src="clip.mp4" preload="none" loading="lazy" controls></video>')
   })
+
+  it('preserves 0-JS multi-image dialog radio attributes and strips the dialog from feeds', () => {
+    const html = `
+      <dialog class="modal" id="modal-1-0" popover="auto" aria-label="Image preview">
+        <div class="modal__slide">
+          <input type="radio" name="modal-1-0-slide" id="modal-1-0-slide-0" class="modal__radio" aria-label="Image 1 of 2" checked autofocus />
+          <label for="modal-1-0-slide-1" class="modal__nav modal__nav--next"><span class="sr-only">Next image (2 of 2)</span><span aria-hidden="true">&#8250;</span></label>
+          <div class="modal__surface"><img class="modal-img" src="a.jpg" alt="A" loading="lazy" fetchpriority="low" /></div>
+        </div>
+      </dialog>
+    `
+
+    const content = sanitizeContentHtml(html, { isDetail: true, promoteLeadImage: true })
+    expect(content).toContain('name="modal-1-0-slide"')
+    expect(content).toContain('checked')
+    expect(content).toContain('autofocus')
+    expect(content).toContain('for="modal-1-0-slide-1"')
+
+    const feed = sanitizeFeedHtml(html)
+    expect(feed).not.toContain('modal-1-0')
+    expect(feed).not.toContain('modal__radio')
+  })
 })
 
 describe('hasLeadContentImage', () => {

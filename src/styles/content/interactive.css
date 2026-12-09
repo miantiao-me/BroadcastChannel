@@ -206,6 +206,64 @@
       outline-offset: 2px;
     }
 
+    .modal__slide {
+      display: contents;
+    }
+
+    .modal__radio {
+      @apply sr-only;
+    }
+
+    .modal__radio:not(:checked) ~ .modal__nav,
+    .modal__radio:not(:checked) ~ .modal__surface,
+    .modal__radio:not(:checked) ~ .modal__counter {
+      display: none;
+    }
+
+    .modal__radio:focus-visible ~ .modal__surface .modal-img {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .modal__nav {
+      @apply absolute z-20 inline-flex size-11 cursor-pointer select-none items-center justify-center rounded-full border border-white/25 bg-[rgba(0,0,0,0.72)] text-3xl leading-none text-white shadow-soft;
+      top: 50%;
+      translate: 0 -50%;
+      touch-action: manipulation;
+      transition: background-color 150ms ease;
+    }
+
+    .modal__nav--prev {
+      left: max(16px, env(safe-area-inset-left, 0px));
+    }
+
+    .modal__nav--next {
+      right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    .modal__nav:hover {
+      @apply bg-[rgba(0,0,0,0.88)];
+    }
+
+    .modal__nav:active {
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 0.94;
+      }
+    }
+
+    .modal__counter {
+      @apply pointer-events-none absolute z-20 rounded-full border border-white/20 bg-[rgba(0,0,0,0.72)] px-3 py-1 text-xs font-medium text-white shadow-soft;
+      bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      translate: -50% 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .modal:has(.modal__counter) .modal__surface {
+      padding-bottom: 3.25rem;
+    }
+
     .modal-img {
       @apply m-0 block rounded-media border border-line object-contain shadow-soft;
       width: auto !important;
