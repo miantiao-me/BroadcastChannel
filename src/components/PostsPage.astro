@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import AdSlot from '../components/AdSlot.astro'
 import PostEntry from '../components/PostEntry.astro'
 import type { ChannelInfo, SeoMeta } from '../types'
 
@@ -36,13 +37,26 @@ const hasNewerPosts = showNewer && afterCursor
   <slot name="header" />
   <ol class="posts-feed" aria-label={isDetail ? 'Post' : 'Posts'}>
     {
-      posts.map((post) => (
-        <li>
-          <PostEntry post={post} isDetail={isDetail} channelAvatar={channel.avatar} channelTitle={channel.title} />
-        </li>
+      posts.map((post, index) => (
+        <>
+          <li>
+            <PostEntry post={post} isDetail={isDetail} channelAvatar={channel.avatar} channelTitle={channel.title} />
+          </li>
+          {!isDetail && index === 4 && (
+            <li class="ad-slot-item">
+              <AdSlot variant="native" />
+            </li>
+          )}
+          {!isDetail && index === 13 && (
+            <li class="ad-slot-item">
+              <AdSlot variant="banner" />
+            </li>
+          )}
+        </>
       ))
     }
   </ol>
+  {isDetail && <AdSlot variant="banner" />}
 
   {
     hasOlderPosts || hasNewerPosts ? (

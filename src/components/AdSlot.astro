@@ -1,0 +1,45 @@
+---
+import { getEnv } from '../lib/env'
+
+// Adsterra slots, configured via env so ads can be disabled without a deploy:
+// - AD_NATIVE_SCRIPT: native banner invoke script URL
+// - AD_NATIVE_CONTAINER: native banner container element id
+// - AD_BANNER_DESKTOP_KEY / AD_BANNER_MOBILE_KEY: banner unit keys
+const { variant } = Astro.props as { variant: 'native' | 'banner' }
+
+const nativeScript = getEnv(import.meta.env, 'AD_NATIVE_SCRIPT')
+const nativeContainer = getEnv(import.meta.env, 'AD_NATIVE_CONTAINER')
+const desktopKey = getEnv(import.meta.env, 'AD_BANNER_DESKTOP_KEY')
+const mobileKey = getEnv(import.meta.env, 'AD_BANNER_MOBILE_KEY')
+const bannerHost = getEnv(import.meta.env, 'AD_BANNER_HOST') ?? 'https://bicea.org/22'
+
+const showNative = variant === 'native' && nativeScript && nativeContainer
+const showBanner = variant === 'banner' && (desktopKey || mobileKey)
+---
+
+{
+  showNative && (
+    <div class="ad-slot">
+      <script is:inline async fetchpriority="high" data-cfasync="false" src={nativeScript} />
+      <div id={nativeContainer} />
+    </div>
+  )
+}
+{
+  showBanner && (
+    <div class="ad-slot">
+      {desktopKey && (
+        <div class="ad-banner-desktop">
+          <script is:inline set:html={`atOptions={'key':'${desktopKey}','format':'iframe','height':90,'width':728,'params':{}};`} />
+          <script is:inline data-cfasync="false" src={`${bannerHost}/${desktopKey}`} />
+        </div>
+      )}
+      {mobileKey && (
+        <div class="ad-banner-mobile">
+          <script is:inline set:html={`atOptions={'key':'${mobileKey}','format':'iframe','height':50,'width':320,'params':{}};`} />
+          <script is:inline data-cfasync="false" src={`${bannerHost}/${mobileKey}`} />
+        </div>
+      )}
+    </div>
+  )
+}

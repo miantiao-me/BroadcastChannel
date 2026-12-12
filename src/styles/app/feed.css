@@ -26,6 +26,31 @@
     margin-bottom: 0;
   }
 
+  .ad-slot {
+    margin: 0 auto 2.75rem;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .ad-slot iframe {
+    max-width: 100%;
+  }
+
+  .ad-banner-mobile {
+    display: none;
+  }
+
+  @media (max-width: 759px) {
+    .ad-banner-desktop {
+      display: none;
+    }
+
+    .ad-banner-mobile {
+      display: block;
+    }
+  }
+
   .post-meta {
     display: flex;
     align-items: center;
